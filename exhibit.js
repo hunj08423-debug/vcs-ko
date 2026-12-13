@@ -1,22 +1,23 @@
 /* 그림으로 읽는 성경 — 전시 페이지 공통 그리기 코드
    window.VCS_EXHIBIT(사이트 쪽 자료)와 번역문을 받아 페이지를 그린다.
    번역문은 공개용 window.VCS_TEXT, 또는 검토용 window.VCS_REVIEW(링크의 #review= 열쇠로만 열림)에서 온다.
+   그림 확대 보기는 홍지훈의 「수태고지 그림 확대 보기」를 바탕으로 했다.
    번역문은 언제나 textContent로만 넣는다.
 
-   2026-12-14 · 지훈 님 요청 · VCS(미셸 플레처 박사)에 보낼 최종본으로 크게 고침
-     - 그림 위 번호·네모와 고화질 확대 보기를 없앴다. 그림 위에는 아무것도 그리거나 쓰지 않는다
-       (VCS 안내: 그림 위에 글을 얹는 일은 보통 허락되지 않는다).
+   2026-12-14 · 지훈 님 요청 · VCS(미셸 플레처 박사)에 보낼 최종본
      - 그림은 일부러 줄인 판(열화판)으로 싣고, 그림마다 'VCS에서 고화질로 보기'로 이어 준다.
-       VCS에 가서 원본을 볼 때의 만족감이 커지도록 하려는 것이다.
-     - 글이 가리키는 작은 부분은 잘라 낸 '부분 그림'으로 곁에 둔다. 그 문장의 번호를 누르면 부분 그림이 크게 열린다.
-     - 모든 그림 곁에 '위키미디어 공용 · 라이선스 · VCS가 제공한 그림이 아닙니다'를 적는다.
+       VCS에 가서 원본을 볼 때의 만족감이 커지도록 하려는 것이다. 그림 곁에 '위키미디어 공용 · 라이선스 · VCS가 제공한 그림이 아닙니다'.
+     - 08:36 요청: 움직이며 확대하는 보기(그림 위 번호를 누르거나 문장 번호를 누르면 그 자리로 다가감)를 예전처럼 되살림.
+       확대용 그림도 원본의 절반쯤으로 줄였다. 아주 작은 부분은 잘라 낸 '부분 그림'을 '그림에서 볼 것' 칸에 함께 보인다.
      - 해설마다 '한눈에' 요약, 위쪽 VCS 소개와 차례, 끝에 'VCS에서 이어 보기'를 더했다.
-     - 검토용 링크에서만: 영어 원문과 사이트가 덧붙인 글의 영어, 검토 안내판, 문장마다 메모 남기기. */
+     - 08:36 요청: 검토용 링크도 승인 뒤 독자가 볼 모습 그대로 연다. 검토 도구(영어 원문, 덧붙인 글의 영어, 안내판, 메모)는
+       지우지 않고 꺼 두었다가, VCS가 원하면 링크 끝에 &tools 를 붙여 켠다. */
 (function () {
   'use strict';
   const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  const narrow = () => window.matchMedia ? window.matchMedia('(max-width: 900px)').matches : false;
   const smooth = () => (calm.matches ? 'auto' : 'smooth');
-  let REVIEW = false; // 검토용으로 그리는 중인지 (낱말 풀이 말풍선이 영어를 함께 보일지 정한다)
+  let REVIEW = false; // 검토 도구가 켜져 있는지 (낱말 풀이 말풍선이 영어를 함께 보일지 정한다)
 
   function el(tag, attrs, ...kids) {
     const e = document.createElement(tag);
@@ -114,6 +115,274 @@
     x.focus();
   }
 
+  /* 그림 확대 보기 하나 — 2026-12-14 · 지훈 님 요청(08:36) · '움직이며 확대하는 보기'를 예전 모습 그대로 되살림.
+     달라진 점: 그림은 줄인 판(lo·hi 모두 열화판), 그림 아래 설명에 출처와 'VCS에서 고화질로 보기',
+     '그림에서 볼 것' 칸에 그 문장의 부분 그림(있으면). o = { onPick, cap, detBy, onDetail } */
+  function Viewer(id, sec, o) {
+    const im = sec.image, self = this, onPick = o.onPick;
+    this.id = id; this.sec = sec; this.detBy = o.detBy || new Map(); this.onDetail = o.onDetail || (() => { });
+    this.W0 = im.ref; this.H0 = im.ref * im.h / im.w; this.SMAX = im.smax || 6;
+    this.by = new Map((sec.spots || []).map(s => [s.n, s]));
+    this.order = (sec.spots || []).map(s => s.n);
+    this.v = { s: 1, tx: 0, ty: 0 }; this.W = 1; this.H = 1; this.active = null; this.anim = 0;
+
+    this.img = el('img', { src: im.lo, alt: im.alt, decoding: 'async' });
+    this.world = el('div', { class: 'vx-world' }, this.img);
+    this.boxes = el('div');
+    this.ov = el('div', { class: 'vx-ov' });
+    this.pins = [];
+    for (const s of sec.spots || []) {
+      s.pins.forEach((q, i) => {
+        const b = el('button', { type: 'button', class: 'vx-pin', 'data-n': s.n, 'data-i': i, 'aria-label': `${s.n}번 문장: ${s.label}` }, String(s.n));
+        b.addEventListener('click', () => { if (!self.moved) onPick(s.n, 'pin'); });
+        this.pins.push(b); this.ov.append(b);
+      });
+    }
+    this.ov.append(this.boxes);
+    this.load = el('div', { class: 'vx-load' }, '큰 그림을 불러오는 중');
+    this.stage = el('div', { class: 'vx-stage', role: 'group', tabindex: '0', 'aria-label': `${sec.work.title} 확대 보기. 번호 단추를 누르면 그 부분으로 다가갑니다.` }, this.world, this.ov, this.load);
+    this.ar = im.w / im.h;
+    this.stage.style.setProperty('--ar', String(this.ar));
+    const zb = (label, txt, fn, cls) => el('button', { type: 'button', 'aria-label': label, class: cls || null, onclick: fn }, txt);
+    this.fullBtn = zb('그림을 화면 가득 크게 보기', '크게 보기 ⤢', () => (this.isFull ? this.closeFull() : this.openFull('self')), 'big');
+    this.bareBtn = zb('해설 글 숨기기', '글 숨기기', () => this.toggleBare(), 'only-full');
+    this.hint = el('span', { class: 'hint' }, '끌어서 옮기기 · 두 손가락이나 Ctrl+휠로 확대');
+    this.ctl = el('div', { class: 'vx-ctl' },
+      this.fullBtn,
+      zb('줄이기', '−', () => this.zoomAt(1 / 1.6, this.W / 2, this.H / 2, 300)),
+      zb('키우기', '+', () => this.zoomAt(1.6, this.W / 2, this.H / 2, 300)),
+      zb('그림 전체 보기', '전체', () => onPick(null, 'home')),
+      this.bareBtn, this.hint);
+    this.cap = o.cap || el('div', { class: 'vx-cap' });
+    this.card = el('div', { class: 'vx-spot', 'aria-live': 'polite' });
+    this.panel = el('div', { class: 'vx-panel' }, this.ctl, this.cap, this.card);
+    this.closeX = el('button', { type: 'button', class: 'vx-closefull', 'aria-label': '크게 보기 닫기', onclick: () => this.closeFull() }, '✕');
+    this.root = el('div', { class: 'vx-viewer' }, this.stage, this.panel, this.closeX);
+    this.root.style.setProperty('--ar', String(this.ar));
+    this.isFull = false;
+    this.onPick = onPick;
+    this.showCard();
+    this.bind();
+    this.loadHi();
+  }
+  Viewer.prototype = {
+    measure() { const r = this.stage.getBoundingClientRect(); this.W = r.width || 1; this.H = r.height || 1; },
+    clamp(t) {
+      const s = Math.min(this.SMAX, Math.max(1, t.s));
+      return { s, tx: Math.min(0, Math.max(this.W - s * this.W, t.tx)), ty: Math.min(0, Math.max(this.H - s * this.H, t.ty)) };
+    },
+    sx(x) { return this.v.tx + this.v.s * x / this.W0 * this.W; },
+    sy(y) { return this.v.ty + this.v.s * y / this.H0 * this.H; },
+    draw() {
+      const v = this.v;
+      this.world.style.transform = `translate(${v.tx}px,${v.ty}px) scale(${v.s})`;
+      for (const p of this.pins) {
+        const q = this.by.get(+p.dataset.n).pins[+p.dataset.i];
+        p.style.left = this.sx(q[0]) + 'px'; p.style.top = this.sy(q[1]) + 'px';
+      }
+      this.boxes.replaceChildren();
+      const a = this.by.get(this.active);
+      if (a) {
+        a.boxes.forEach((b, j) => {
+          const d = el('div', { class: 'vx-box' });
+          d.style.left = this.sx(b[0]) + 'px'; d.style.top = this.sy(b[1]) + 'px';
+          d.style.width = (this.sx(b[2]) - this.sx(b[0])) + 'px'; d.style.height = (this.sy(b[3]) - this.sy(b[1])) + 'px';
+          const t = a.tags ? a.tags[j] : '';
+          if (t) {
+            const at = (a.tagAt && a.tagAt[j]) || 'above';
+            const cls = at === 'under' ? (this.sy(b[3]) > this.H - 26 ? ' in' : ' under') : (this.sy(b[1]) < 26 ? ' in' : '');
+            d.append(el('span', { class: 'vx-tag' + cls }, t));
+          }
+          this.boxes.append(d);
+        });
+      }
+      this.stage.classList.toggle('zoomed', v.s > 1.01);
+    },
+    go(t, ms) {
+      t = this.clamp(t); cancelAnimationFrame(this.anim);
+      if (calm.matches || !ms) { this.v = t; this.draw(); return; }
+      const f = { ...this.v }, t0 = performance.now();
+      const step = now => {
+        const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 4 * k * k * k : 1 - ((-2 * k + 2) ** 3) / 2;
+        this.v = { s: f.s + (t.s - f.s) * e, tx: f.tx + (t.tx - f.tx) * e, ty: f.ty + (t.ty - f.ty) * e };
+        this.draw(); if (k < 1) this.anim = requestAnimationFrame(step);
+      };
+      this.anim = requestAnimationFrame(step);
+    },
+    fit(boxes) {
+      const W0 = this.W0, H0 = this.H0, W = this.W, H = this.H;
+      const x0 = Math.min(...boxes.map(b => b[0])), y0 = Math.min(...boxes.map(b => b[1]));
+      const x1 = Math.max(...boxes.map(b => b[2])), y1 = Math.max(...boxes.map(b => b[3]));
+      const bw = (x1 - x0) / W0 * W, bh = (y1 - y0) / H0 * H;
+      const s = Math.min(this.SMAX, Math.max(1, Math.min(W / (bw * 1.6), H / (bh * 1.6))));
+      const cx = (x0 + x1) / 2 / W0 * W, cy = (y0 + y1) / 2 / H0 * H;
+      return { s, tx: W / 2 - s * cx, ty: H / 2 - s * cy };
+    },
+    select(n, ms = 650) {
+      this.measure();
+      this.active = this.by.has(n) ? n : null;
+      for (const p of this.pins) p.classList.toggle('dim', this.active !== null && +p.dataset.n !== this.active);
+      this.showCard();
+      this.go(this.active ? this.fit(this.by.get(this.active).boxes) : { s: 1, tx: 0, ty: 0 }, ms);
+    },
+    showCard() {
+      const a = this.by.get(this.active), sec = this.sec;
+      if (!a) {
+        this.card.replaceChildren(...[
+          el('p', { style: 'margin:0' }, '그림 위 번호는 해설의 문장 번호예요. 번호를 누르면 그 문장이 말하는 곳으로 다가갑니다.'),
+          sec.viewNote ? el('p', { style: 'margin:6px 0 0;color:var(--muted);font-size:14px' }, sec.viewNote) : null,
+          this.order.length ? el('div', { class: 'nav' }, el('button', { type: 'button', onclick: () => this.onPick(this.order[0], 'nav') }, `${this.order[0]}번부터 보기`)) : null].filter(Boolean));
+        return;
+      }
+      const i = this.order.indexOf(a.n);
+      const prev = i > 0 ? this.order[i - 1] : null, next = i < this.order.length - 1 ? this.order[i + 1] : null;
+      // 2026-12-14 · 지훈 님 요청 · 줄인 그림으로는 잘 안 보이는 아주 작은 부분은 잘라 낸 부분 그림을 함께 (누르면 크게)
+      const di = this.detBy.get(a.n), d = di !== undefined && sec.details ? sec.details[di] : null;
+      this.card.replaceChildren(...[
+        el('h3', null, el('span', { class: 'no' }, String(a.n)), a.label),
+        a.look ? el('p', { class: 'look' }, el('b', null, '그림에서 볼 것'), a.look) : null,
+        d ? el('button', { type: 'button', class: 'det', 'aria-label': `${a.n}번 문장의 부분 그림 크게 보기`, onclick: () => this.onDetail(di) },
+          el('img', { src: d.src, alt: d.alt, width: d.w, height: d.h, loading: 'lazy', decoding: 'async' }),
+          el('span', null, el('b', null, '부분 그림'), ' 아주 작은 곳이라 잘라 낸 그림으로도 보여 드려요. 누르면 크게 보여요.')) : null,
+        this.isFull ? sentenceNode(this.id, a.n) : null,
+        el('div', { class: 'nav' },
+          el('button', { type: 'button', disabled: prev === null, onclick: () => prev !== null && this.onPick(prev, 'nav') }, '이전'),
+          el('button', { type: 'button', disabled: next === null, onclick: () => next !== null && this.onPick(next, 'nav') }, '다음'),
+          el('button', { type: 'button', onclick: () => this.onPick(null, 'home') }, '전체 그림'),
+          el('button', { type: 'button', class: 'back', onclick: () => { const s = document.getElementById(`${this.id}-s${a.n}`); if (s) s.scrollIntoView({ behavior: smooth(), block: 'center' }); } }, '해설로 돌아가기'))].filter(Boolean));
+    },
+    openFull(from) {
+      if (this.isFull) return;
+      this.isFull = true; this.from = from || 'self';
+      this.prevFocus = document.activeElement;
+      this.root.classList.add('vx-fullmode');
+      this.layoutFull();
+      document.documentElement.classList.add('vx-noscroll');
+      this.fullBtn.textContent = '작게 보기'; this.fullBtn.setAttribute('aria-label', '크게 보기 닫기');
+      this.hint.textContent = '휠이나 두 손가락으로 확대 · 끌어서 옮기기 · ← → 번호 넘기기';
+      this.onResizeFull = () => this.layoutFull();
+      window.addEventListener('resize', this.onResizeFull);
+      if (this.root.requestFullscreen && !document.fullscreenElement) { try { const r = this.root.requestFullscreen(); if (r && r.catch) r.catch(() => { }); } catch (_) { } }
+      this.showCard();
+      requestAnimationFrame(() => { this.measure(); this.select(this.active, 0); try { this.stage.focus({ preventScroll: true }); } catch (_) { } });
+    },
+    layoutFull() {
+      const wide = window.innerWidth > 760 && window.innerWidth / Math.max(1, window.innerHeight) > this.ar * 1.1;
+      this.root.classList.toggle('side', wide && !this.root.classList.contains('bare'));
+    },
+    toggleBare() {
+      const bare = this.root.classList.toggle('bare');
+      this.bareBtn.textContent = bare ? '글 보기' : '글 숨기기';
+      this.layoutFull();
+      requestAnimationFrame(() => { this.measure(); this.select(this.active, 0); });
+    },
+    closeFull() {
+      if (!this.isFull) return;
+      this.isFull = false;
+      this.root.classList.remove('vx-fullmode', 'side', 'bare');
+      this.bareBtn.textContent = '글 숨기기';
+      document.documentElement.classList.remove('vx-noscroll');
+      this.fullBtn.textContent = '크게 보기 ⤢'; this.fullBtn.setAttribute('aria-label', '그림을 화면 가득 크게 보기');
+      this.hint.textContent = '끌어서 옮기기 · 두 손가락이나 Ctrl+휠로 확대';
+      window.removeEventListener('resize', this.onResizeFull);
+      if (document.fullscreenElement === this.root && document.exitFullscreen) { try { const r = document.exitFullscreen(); if (r && r.catch) r.catch(() => { }); } catch (_) { } }
+      this.showCard();
+      requestAnimationFrame(() => {
+        this.measure(); this.select(this.active, 0);
+        if (this.from === 'self' && this.active && !narrow()) { const s = document.getElementById(`${this.id}-s${this.active}`); if (s) s.scrollIntoView({ block: 'center' }); }
+        try { if (this.prevFocus && this.prevFocus.focus) this.prevFocus.focus({ preventScroll: true }); } catch (_) { }
+      });
+    },
+    zoomAt(f, px, py, ms) {
+      this.measure();
+      const v = this.v, s = Math.min(this.SMAX, Math.max(1, v.s * f));
+      this.go({ s, tx: px - (px - v.tx) * s / v.s, ty: py - (py - v.ty) * s / v.s }, ms);
+    },
+    loadHi() {
+      const im = this.sec.image;
+      if (!im.hi || im.hi === im.lo) { this.load.hidden = true; return; }
+      const start = () => {
+        const hi = new Image(); hi.src = im.hi;
+        (hi.decode ? hi.decode() : Promise.resolve())
+          .then(() => { this.img.src = hi.src; this.load.hidden = true; })
+          .catch(() => { this.load.textContent = '큰 그림을 불러오지 못해 작은 그림으로 보여 드려요'; });
+      };
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '300px' });
+        io.observe(this.stage);
+      } else start();
+    },
+    bind() {
+      const stage = this.stage, pts = new Map();
+      let last = null;
+      this.moved = false;
+      stage.addEventListener('wheel', e => {
+        if (!(e.ctrlKey || e.metaKey || this.isFull)) return;
+        e.preventDefault(); cancelAnimationFrame(this.anim); this.measure();
+        const r = stage.getBoundingClientRect();
+        this.zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0025)), e.clientX - r.left, e.clientY - r.top, 0);
+      }, { passive: false });
+      stage.addEventListener('dblclick', e => {
+        if (e.target.closest('button')) return;
+        const r = stage.getBoundingClientRect(); this.zoomAt(2, e.clientX - r.left, e.clientY - r.top, 300);
+      });
+      stage.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.moved = false; last = null; cancelAnimationFrame(this.anim); this.measure(); });
+      stage.addEventListener('pointermove', e => {
+        if (!pts.has(e.pointerId)) return;
+        const prev = pts.get(e.pointerId), r = stage.getBoundingClientRect();
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 1) {
+          if (this.v.s <= 1.01) return;
+          const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+          if (Math.abs(dx) + Math.abs(dy) > 2 && !this.moved) { this.moved = true; try { stage.setPointerCapture(e.pointerId); } catch (_) { } stage.classList.add('drag'); }
+          if (this.moved) { this.v = this.clamp({ s: this.v.s, tx: this.v.tx + dx, ty: this.v.ty + dy }); this.draw(); }
+        } else if (pts.size === 2) {
+          const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
+          if (last) {
+            this.moved = true;
+            const s = Math.min(this.SMAX, Math.max(1, this.v.s * d / last.d));
+            this.v = this.clamp({ s, tx: m.x - (last.m.x - this.v.tx) * s / this.v.s, ty: m.y - (last.m.y - this.v.ty) * s / this.v.s }); this.draw();
+          }
+          last = { d, m };
+        }
+      });
+      const up = e => { pts.delete(e.pointerId); if (pts.size < 2) last = null; if (!pts.size) { stage.classList.remove('drag'); setTimeout(() => { this.moved = false; }, 0); } };
+      stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+      this.root.addEventListener('keydown', e => {
+        if (e.target.closest('input,textarea')) return;
+        const i = this.order.indexOf(this.active);
+        if (e.key === 'ArrowRight' && this.order.length) { e.preventDefault(); this.onPick(this.order[Math.min(this.order.length - 1, i + 1)], 'nav'); }
+        else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); this.onPick(this.order[i - 1], 'nav'); }
+        else if (e.key === 'Escape') { if (this.isFull) this.closeFull(); else this.onPick(null, 'home'); }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        if (this.wasFs && document.fullscreenElement !== this.root && this.isFull) this.closeFull();
+        this.wasFs = document.fullscreenElement === this.root;
+      });
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(() => {
+          const W = this.W, H = this.H, v = this.v;
+          const cx = (W / 2 - v.tx) / (v.s * W), cy = (H / 2 - v.ty) / (v.s * H);
+          this.measure();
+          this.v = this.clamp({ s: v.s, tx: this.W / 2 - cx * v.s * this.W, ty: this.H / 2 - cy * v.s * this.H }); this.draw();
+        }).observe(stage);
+      }
+      requestAnimationFrame(() => { this.measure(); this.draw(); });
+    }
+  };
+
+  /* 크게 보기 패널에 보여 줄 해설 문장 — 이미 그려진 문장을 그대로 본뜬다(글은 textContent로만 들어가 있다) */
+  function sentenceNode(id, n) {
+    const s = document.getElementById(`${id}-s${n}`);
+    if (!s) return null;
+    const c = s.cloneNode(true);
+    c.removeAttribute('id'); c.className = 'vx-sent';
+    c.querySelectorAll('.vx-sn, .vx-note').forEach(x => x.remove());
+    c.querySelectorAll('.vx-gl').forEach(x => x.replaceWith(document.createTextNode(x.textContent)));
+    c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    return c;
+  }
+
   function footer(site) {
     return el('footer', { class: 'vx-foot' }, el('div', { class: 'vx-wrap' },
       el('span', null, el('a', { href: site.home }, site.name), ` · ${site.sub}`),
@@ -197,18 +466,21 @@
     const site = opts.site || window.VCS_SITE || { name: '그림으로 읽는 성경', sub: 'VCS 해설 한국어 번역', home: 'index.html' };
     const V = site.vcs || null;
     const orig = opts.orig || null;
-    const review = !!opts.preview;
-    const R = review && opts.review ? opts.review : null; // 검토 안내판에 넣을 글 (잠금 파일 안에만 있다)
-    REVIEW = review;
+    const review = !!opts.preview; // 잠금 파일의 번역으로 그리는 중 (검토용 링크·페이지 만들기)
+    // 2026-12-14 · 지훈 님 요청(08:36) · 검토용 링크도 승인 뒤 독자가 볼 모습 그대로. 검토 도구는 tools가 켜질 때만(링크 끝 &tools)
+    const tools = review && !!opts.tools;
+    const R = tools && opts.review ? opts.review : null; // 검토 안내판에 넣을 글 (잠금 파일 안에만 있다)
+    REVIEW = tools;
+    const viewers = {};
     root.replaceChildren();
-    root.classList.toggle('vx-en-on', review && opts.enOn !== false && !!orig);
-    root.classList.toggle('vx-rv-mode', review);
+    root.classList.toggle('vx-en-on', tools && opts.enOn !== false && !!orig);
+    root.classList.toggle('vx-rv-mode', tools);
 
     let refreshNotes = () => { };
-    const notes = review ? Notes(ex.id, () => refreshNotes()) : null;
+    const notes = tools ? Notes(ex.id, () => refreshNotes()) : null;
     // 검토용에서만 보이는 영어 한 줄(사이트가 덧붙인 글의 영어, 그림 설명의 영어)
-    const EN = (t, tag) => (review && t ? el(tag || 'p', { class: 'vx-en', lang: 'en' }, t) : null);
-    const noteBtn = (k, where, ctx) => (review ? notes.button(k, where, ctx) : null);
+    const EN = (t, tag) => (tools && t ? el(tag || 'p', { class: 'vx-en', lang: 'en' }, t) : null);
+    const noteBtn = (k, where, ctx) => (tools ? notes.button(k, where, ctx) : null);
 
     const workLabel = id => { const s = ex.sections[id]; return s.kind === 'work' ? `그림 ${s.no}` : '비교 해설'; };
     const vcsHref = id => { const s = ex.sections[id]; return s && s.vcsAnchor ? `${ex.vcs}#${s.vcsAnchor}` : ex.vcs; };
@@ -220,12 +492,34 @@
       if (current) current.classList.remove('on');
       current = n ? document.getElementById(`${id}-s${n}`) : null;
       if (current) current.classList.add('on');
+      if (n && history.replaceState && !review) history.replaceState(null, '', `#${id}-s${n}`);
     };
+    /* 2026-12-14 · 지훈 님 요청(08:36) · 문장 번호·그림 위 번호·구절 지도를 누르면 예전처럼 그림이 그 자리로 움직이며 다가간다 */
     const api = {
-      go(id, n) {
-        const s = document.getElementById(`${id}-s${n}`) || document.getElementById(id);
-        if (s) s.scrollIntoView({ behavior: smooth(), block: 'center' });
+      pick(id, n, from) {
+        const vw = viewers[id];
         mark(id, n);
+        if (vw) {
+          vw.select(vw.by.has(n) ? n : null);
+          if (vw.isFull) return;
+          if (from === 'text' && narrow() && vw.by.has(n)) vw.root.scrollIntoView({ behavior: smooth(), block: 'start' });
+          if ((from === 'pin' || from === 'nav') && !narrow() && current) {
+            const r = current.getBoundingClientRect();
+            if (r.top < 0 || r.bottom > window.innerHeight) current.scrollIntoView({ behavior: smooth(), block: 'center' });
+          }
+        }
+      },
+      go(id, n) {
+        const sec = document.getElementById(id);
+        const vw = viewers[id];
+        if (vw && vw.by.has(n)) {
+          (narrow() ? vw.root : sec).scrollIntoView({ behavior: smooth(), block: 'start' });
+          setTimeout(() => api.pick(id, n, 'map'), calm.matches ? 0 : 450);
+        } else {
+          const t = document.getElementById(`${id}-s${n}`) || sec;
+          if (t) t.scrollIntoView({ behavior: smooth(), block: 'center' });
+          mark(id, n);
+        }
       }
     };
 
@@ -259,7 +553,7 @@
     root.append(main);
 
     /* 검토 안내판 — 2026-12-14 · 지훈 님 요청 · 검토용 기능을 따로: VCS가 한곳에서 바뀐 점·확인할 점·그림 출처·메모를 본다 */
-    if (review) main.append(reviewPanel());
+    if (tools) main.append(reviewPanel());
 
     if (opts.reviewFailed) {
       const f = opts.reviewFailed, when = f.made ? `(${f.made}에 만든 것)` : '';
@@ -283,7 +577,7 @@
             el('a', { class: 'vx-btn solid', href: ex.vcs }, `VCS에서 「${ex.original}」 보기 ↗`),
             el('a', { class: 'vx-btn', href: V.home }, 'VCS 둘러보기 ↗')),
           noteBtn('vcs', 'Site addition — introduction to the VCS', V.intro.en)),
-        el('ul', { class: 'vx-facts' }, V.facts.map(f => el('li', null, el('b', null, f.big), el('span', null, f.ko), review ? el('span', { class: 'vx-en', lang: 'en' }, f.en) : null)))));
+        el('ul', { class: 'vx-facts' }, V.facts.map(f => el('li', null, el('b', null, f.big), el('span', null, f.ko), tools ? el('span', { class: 'vx-en', lang: 'en' }, f.en) : null)))));
     }
 
     /* 차례 */
@@ -331,7 +625,7 @@
         el('summary', null, b.title),
         el('div', { class: 'in' },
           (Array.isArray(b.text) ? b.text : [b.text]).map(t => el('p', null, t)),
-          b.en ? el('p', { class: 'vx-en', lang: 'en' }, b.en) : null,
+          tools && b.en ? el('p', { class: 'vx-en', lang: 'en' }, b.en) : null,
           el('p', { class: 'meta' },
             (b.n || []).map(n => el('button', { type: 'button', class: 'vx-chip', onclick: () => backTo(id, n) }, `${n}번 문장 보기`)),
             b.src && b.src.length ? el('span', { class: 'src' }, '출처 ', b.src.map((s, j) => [j ? ' · ' : '', el('a', { href: s.href }, s.label)])) : null,
@@ -354,8 +648,8 @@
     /* 해설 한 편의 글 */
     const textBlock = (id, sec) => {
       const tsec = T && T.sections[id];
-      const detBy = new Map();
-      (sec.details || []).forEach((d, i) => d.n.forEach(n => { if (!detBy.has(n)) detBy.set(n, i); }));
+      const spotSet = new Set((sec.spots || []).map(x => x.n));
+      const labels = new Map((sec.spots || []).map(x => [x.n, x.label]));
       const used = new Set();
       const box = el('div', { class: 'vx-text' });
       let chars = 0;
@@ -366,12 +660,12 @@
         for (let n = a; n <= b; n++) {
           const segs = tsec ? segsOf(tsec.s[String(n)]) : null;
           const span = el('span', { class: 'vx-s', id: `${id}-s${n}` });
-          // 2026-12-14 · 지훈 님 요청 · 부분 그림이 있는 문장의 번호는 누르면 그 부분 그림이 크게 열린다
-          span.append(detBy.has(n)
-            ? el('button', { type: 'button', class: 'vx-sn has-det', title: '이 문장이 말하는 부분 그림 보기', 'aria-label': `${n}번 문장: 부분 그림 보기`, onclick: () => openDetail(id, detBy.get(n)) }, String(n))
-            : el('span', { class: 'vx-sn plain' }, String(n)));
+          // 2026-12-14 · 지훈 님 요청(08:36) · 예전처럼: 그림 속 자리가 있는 문장의 번호를 누르면 그림이 그 자리로 다가간다
+          span.append(spotSet.has(n)
+            ? el('button', { type: 'button', class: 'vx-sn', 'aria-label': `${n}번 문장: 그림에서 보기`, onclick: () => api.pick(id, n, 'text') }, String(n))
+            : el('span', { class: 'vx-sn plain', title: '그림의 특정 부분을 말하지 않는 문장' }, String(n)));
           if (segs) {
-            const en = orig && orig[id] && orig[id][String(n)];
+            const en = tools && orig && orig[id] && orig[id][String(n)]; // 영어 원문은 검토 도구를 켰을 때만
             if (en) span.classList.add('has-en');
             for (const s of segs) {
               if (typeof s === 'string') span.append(...glossify(s, used, gl));
@@ -380,7 +674,7 @@
             if (en) span.append(el('span', { class: 'vx-en', lang: 'en' }, en, noteBtn(`s:${id}:${n}`, `${sec.en}, sentence ${n}`, en)));
             chars += charCount(segs);
           } else {
-            span.append(el('span', { class: 'vx-ph' }, el('i'), '[번역 자리]'));
+            span.append(el('span', { class: 'vx-ph' }, el('i'), labels.has(n) ? `[번역 자리] ${labels.get(n)}` : '[번역 자리]'));
           }
           para.append(span, ' ');
         }
@@ -417,28 +711,20 @@
         el('p', { class: 'vx-sub' }, (t.title ? sub : sub.slice(1)).join(' · ')));
     };
 
-    /* 그림 칸: 줄인 판 한 장 + 출처 + VCS 고화질 링크 + 부분 그림 */
-    const figCol = (id, sec) => {
-      const w = sec.work, im = sec.image, c = sec.credit || {};
-      const cap = `${w.artist}, ${w.title}, ${w.date}, ${w.medium}, ${w.place}`;
-      return el('div', { class: 'vx-figcol' },
-        el('figure', { class: 'vx-plate', style: `--ar:${im.w / im.h}` },
-          el('button', { type: 'button', class: 'pic', 'aria-label': `${w.artist} ${w.title} 크게 보기`, onclick: () => lightbox({ src: im.src, alt: im.alt, cap, credit: srcText(c), href: vcsHref(id) }) },
-            el('img', { src: im.src, alt: im.alt, width: im.w, height: im.h, loading: 'lazy', decoding: 'async' })),
-          el('figcaption', null,
-            el('span', { class: 'who' }, el('b', null, w.artist), ` ${w.title}, ${w.date}`),
-            el('span', { class: 'what' }, `${w.medium} · ${w.place}`),
-            el('span', { class: 'vx-src' }, srcLine(c), ' · 줄인 판 · ', el('b', null, 'VCS가 제공한 그림이 아닙니다')),
-            sec.photoNote ? el('span', { class: 'vx-src' }, sec.photoNote) : null,
-            el('a', { class: 'vx-hires', href: vcsHref(id) }, 'VCS에서 고화질로 보기 ↗'),
-            EN(srcEn(c), 'span'))),
-        sec.details && sec.details.length ? el('div', { class: 'vx-details' },
-          el('p', { class: 'h' }, '글이 가리키는 부분', el('small', null, ' · 누르면 크게 보여요')),
-          el('div', { class: 'grid' }, sec.details.map((d, i) => el('figure', { class: 'vx-det' + (d.w / d.h > 1.8 ? ' broad' : ''), style: `--ar:${d.w / d.h}` },
-            el('button', { type: 'button', class: 'pic', 'aria-label': `${nLabel(d.n)}의 부분 그림 크게 보기`, onclick: () => openDetail(id, i) },
-              el('img', { src: d.src, alt: d.alt, width: d.w, height: d.h, loading: 'lazy', decoding: 'async' })),
-            el('figcaption', null, el('b', null, nLabel(d.n)), ' ', d.cap, EN(`Site addition — detail for sentence${d.n.length > 1 ? 's' : ''} ${d.n.join(' and ')}: ${d.en}`, 'span'), noteBtn(`det:${id}:${i}`, `Site addition — detail for ${sec.en}, sentence${d.n.length > 1 ? 's' : ''} ${d.n.join(' and ')}`, d.en))))),
-          el('p', { class: 'vx-src' }, '부분 그림도 위 그림과 같은 파일에서 잘라 낸 줄인 판이에요 · ', el('b', null, 'VCS가 제공한 그림이 아닙니다'))) : null);
+    /* 그림 아래 설명: 작품 정보, 출처(줄인 판 · VCS가 제공한 그림이 아님), VCS 고화질 링크 */
+    const capNode = (id, sec) => {
+      const w = sec.work, c = sec.credit || {};
+      return el('div', { class: 'vx-cap' },
+        el('span', { class: 'l' }, el('b', null, w.artist), el('br'), `${w.title}, ${w.date}`, el('br'), `${w.medium} · ${w.place}`),
+        el('span', { class: 'vx-photo' }, srcLine(c), ' · 줄인 판 · ', el('b', null, 'VCS가 제공한 그림이 아닙니다')),
+        sec.photoNote ? el('span', { class: 'vx-photo' }, sec.photoNote) : null,
+        el('a', { class: 'vx-hires', href: vcsHref(id) }, 'VCS에서 고화질로 보기 ↗'),
+        EN(srcEn(c), 'span'));
+    };
+    const detMap = sec => {
+      const m = new Map();
+      (sec.details || []).forEach((d, i) => d.n.forEach(n => { if (!m.has(n)) m.set(n, i); }));
+      return m;
     };
 
     for (const id of ex.order) {
@@ -447,10 +733,12 @@
       if (sec.kind === 'work') {
         const ar = sec.image.w / sec.image.h;
         const layout = ar > 1.6 ? 'wide' : ar < 0.8 ? 'tall' : 'mid';
+        const vw = new Viewer(id, sec, { onPick: (n, from) => api.pick(id, n, from), cap: capNode(id, sec), detBy: detMap(sec), onDetail: i => openDetail(id, i) });
+        viewers[id] = vw;
         main.append(el('section', { class: 'vx-work', id, 'aria-labelledby': `${id}-h` },
           head(id, sec, t, `그림 ${sec.no} / ${works.length}`),
           sec.firstLook ? firstLook(id, sec) : null,
-          el('div', { class: `vx-body ${layout}` }, figCol(id, sec), el('div', { class: 'vx-textcol' }, summaryBox(id, sec), t.box))));
+          el('div', { class: `vx-body ${layout}` }, vw.root, el('div', { class: 'vx-textcol' }, summaryBox(id, sec), t.box))));
       } else {
         const cm = sec.compare;
         main.append(el('section', { class: 'vx-work vx-comp', id, 'aria-labelledby': `${id}-h` },
@@ -529,17 +817,17 @@
           el('p', null, `원문: 「${ex.original}」, The Visual Commentary on Scripture, `, el('a', { href: ex.vcs }, ex.vcs.replace(/^https?:\/\//, '')),
             `. 해설: ${ex.author}. 글의 저작권은 필자와 VCS에 있으며, VCS의 허락을 받아 한국어로 옮겼습니다. 번역 글을 다른 곳에 옮겨 실으려면 VCS의 허락이 필요합니다.`),
           el('p', null, ex.translatorNote || `옮긴이: ${ex.translator.ko}. AI 번역 도구로 초벌을 만든 뒤 원문과 대조해 다듬었습니다. 잘못 옮긴 곳을 알려 주시면 고치겠습니다.`),
-          el('p', null, 'VCS 소개, ‘먼저 보기’, ‘한눈에’ 요약, 부분 그림과 그 설명, 낱말 풀이, 구절 지도, 뒷이야기, 함께 이야기해 볼 질문, ‘VCS에서 이어 보기’는 이 사이트가 덧붙인 것입니다.')),
+          el('p', null, 'VCS 소개, ‘먼저 보기’, ‘한눈에’ 요약, 그림 위 번호와 ‘그림에서 볼 것’, 부분 그림, 낱말 풀이, 구절 지도, 뒷이야기, 함께 이야기해 볼 질문, ‘VCS에서 이어 보기’는 이 사이트가 덧붙인 것입니다.')),
         el('div', { lang: 'en' },
           el('p', null, `Original: “${ex.original}”, The Visual Commentary on Scripture, `, el('a', { href: ex.vcs }, ex.vcs.replace(/^https?:\/\//, '')),
             `. Commentary by ${ex.author}. Korean translation by ${ex.translator.en}, published with the permission of the VCS.`),
           el('p', null, 'Copyright in the text remains with the author and the VCS. Please ask the VCS before reproducing the translation elsewhere. The translation began as a machine draft and was checked against the original by hand.'),
-          el('p', null, 'The introduction to the VCS, the “look first” prompts, the “in a nutshell” summaries, the details and their captions, the glossary, the verse map, the background notes, the discussion questions and “Continue on the VCS” are additions by this site.'))),
+          el('p', null, 'The introduction to the VCS, the “look first” prompts, the “in a nutshell” summaries, the numbered markers on the paintings and their notes, the details, the glossary, the verse map, the background notes, the discussion questions and “Continue on the VCS” are additions by this site.'))),
       el('h3', null, '그림 · Images'),
       el('ul', null, works.map(imgLine),
         figs.map(f => el('li', null, f.credit.text, ' 이미지: ', f.credit.files.map((c, i) => [i ? ', ' : '', el('a', { href: c.url }, `위키미디어 공용 「${c.file}」`), `, ${c.license}`]), '.'))),
-      el('p', null, '이 페이지의 그림은 모두 위키미디어 공용의 파일을 일부러 작게 줄여 실은 것이고, 부분 그림도 같은 파일에서 잘라 냈습니다. 그림 위에는 아무것도 그리거나 쓰지 않았습니다. ', el('b', null, 'VCS가 제공한 그림이 아닙니다.'), ' 고화질 그림은 VCS의 원문 전시에서 볼 수 있습니다.'),
-      el('p', { lang: 'en' }, 'All images on this page are files from Wikimedia Commons, deliberately reduced in size; the details are cropped from the same files, and nothing is drawn or written on any image. None of the images is supplied by the VCS. High-resolution images can be seen in the original exhibition on the VCS.')));
+      el('p', null, '이 페이지의 그림은 모두 위키미디어 공용의 파일을 일부러 작게 줄여 실은 것이고(확대해도 원본의 절반쯤까지만 보여요), 부분 그림도 같은 파일에서 잘라 냈습니다. 그림 위의 번호와 네모는 해설의 문장이 가리키는 곳을 보여 드리려고 이 사이트가 얹은 것입니다. ', el('b', null, 'VCS가 제공한 그림이 아닙니다.'), ' 고화질 그림은 VCS의 원문 전시에서 볼 수 있습니다.'),
+      el('p', { lang: 'en' }, 'All images on this page are files from Wikimedia Commons, deliberately reduced in size (even when zoomed, about half of the original resolution); the details are cropped from the same files. The numbers and boxes on the paintings are added by this site to show where each sentence points. None of the images is supplied by the VCS. High-resolution images can be seen in the original exhibition on the VCS.')));
 
     root.append(footer(site));
 
@@ -634,8 +922,8 @@
           el('li', null, 'Each Korean sentence of the commentaries carries the number of the sentence it translates, with your English original below it (use the “English” button to hide or show it).'),
           el('li', null, 'Everything this site adds is marked “Site addition”, with an English version below it in this copy only: the introduction to the VCS, the “look first” prompts, the short summaries, the details and their captions, the verse map, the background notes, the questions and “Continue on the VCS”.'),
           el('li', null, 'Translator’s notes inside the text are marked 옮긴이 (“translator”). Words with a dotted underline open a short explanation (glossary, listed below).'),
-          el('li', null, 'Sentence numbers in blue open the detail of the painting that the sentence mentions.'))),
-        det('Images and credits', false, el('p', { lang: 'en' }, 'Every image is a Wikimedia Commons file, deliberately reduced in size, labelled with its source and licence and with the words “VCS가 제공한 그림이 아닙니다” (“not supplied by the VCS”). Nothing is drawn or written on any image. Each painting links to its place in your exhibition with “VCS에서 고화질로 보기” (“See the high-resolution image on the VCS”).'), imgTable),
+          el('li', null, 'As before, the numbers on each painting match the sentence numbers. Choosing a number (on the painting or in the text) moves and zooms the painting to the place the sentence describes; for very small details the note beside the painting also shows a small crop.'))),
+        det('Images and credits', false, el('p', { lang: 'en' }, 'Every image is a Wikimedia Commons file, deliberately reduced in size (even when zoomed, about half of the original resolution), labelled with its source and licence and with the words “VCS가 제공한 그림이 아닙니다” (“not supplied by the VCS”). The numbers and boxes on the paintings are this site’s guides to the sentences. Each painting links to its place in your exhibition with “VCS에서 고화질로 보기” (“See the high-resolution image on the VCS”).'), imgTable),
         gl.length ? det(`Words explained in pop-ups (${gl.length}, site addition)`, false, el('ul', { class: 'vx-rv-gl', lang: 'en' }, gl.map(g => el('li', null, el('b', null, g.t), ' — ', g.en || '')))) : null);
       const notesDet = det('Your notes', false, noteState, notesWrap);
       panel.append(notesDet);
@@ -692,8 +980,10 @@
         if (box.kid && box.kid !== await kidOf(b64u.dec(key))) why = 'mismatch';
         else {
           const p = await unseal(box, key);
-          // 2026-12-14 · 지훈 님 요청 · 검토용은 영어를 켠 채로 열고, 잠금 파일 안의 검토 안내(review)도 함께 넘긴다
-          if (p && p.text && p.text.exhibit === ex.id) return render(root, ex, p.text, { site, preview: true, orig: p.orig || null, review: p.review || null, enOn: true });
+          // 2026-12-14 · 지훈 님 요청(08:36) · 검토용 링크도 승인 뒤 독자가 볼 모습 그대로 연다.
+          // 링크 끝에 &tools 가 있을 때만 검토 도구(영어 원문·덧붙인 글의 영어·안내판·메모)를 켠다.
+          const tools = /(?:^#|&)tools(?:=1)?(?:&|$)/.test(location.hash);
+          if (p && p.text && p.text.exhibit === ex.id) return render(root, ex, p.text, { site, preview: true, orig: p.orig || null, review: p.review || null, tools, enOn: true });
         }
       } catch (_) { }
     }
@@ -709,5 +999,5 @@
     document.querySelectorAll('details[data-print-open]').forEach(d => { d.open = false; delete d.dataset.printOpen; });
   });
 
-  window.VCSExhibit = { render, boot, seal, unseal, footer, version: '7' };
+  window.VCSExhibit = { render, boot, seal, unseal, footer, version: '8' };
 })();

@@ -1,7 +1,7 @@
 /* 그림으로 읽는 성경 (VCS 해설 한국어 번역) — 공통 모양
    VOICE 조용한 전시실 안내문처럼, 쉬운 말과 넉넉한 여백
-   PICTURE 2026-12-14 · 지훈 님 요청 · 그림은 일부러 줄인 판을 알맞게 걸고, 글이 가리키는 부분만 잘라 곁에 둔다.
-           그림 위에는 아무것도 얹지 않는다. 고화질은 VCS에서 보도록 이어 준다.
+   PICTURE 그림을 크게 걸고, 해설의 문장 번호를 누르면 그 자리로 다가간다 (2026-12-14 08:36 지훈 님 요청으로 되살림)
+           2026-12-14 · 지훈 님 요청 · 그림은 일부러 줄인 판(열화판). 고화질은 VCS에서 보도록 이어 준다.
    COLOUR 따뜻한 종이색 바탕과 먹색 글, 금빛 한 점, 누를 수 있는 번호는 짙은 청록 하나
    TYPE Noto Serif KR(제목) + Noto Sans KR(본문)
    LAYOUT 넓은 화면: 그림 왼쪽, 해설 오른쪽 / 가로로 긴 그림·휴대폰: 그림 위, 해설 아래 */
@@ -100,35 +100,57 @@ main.vx-main{display:flex;flex-direction:column;gap:48px;padding-top:32px;paddin
 .vx-first>p{display:flex;gap:10px;align-items:baseline;margin:0;padding:12px 16px;border-radius:12px;background:var(--soft);font-size:16px}
 .vx-first b{flex:none;font-size:13px;color:var(--earth);letter-spacing:.04em}
 .vx-ours{font-size:12px;color:var(--muted);margin-left:auto;flex:none}
-.vx-body{display:grid;gap:clamp(20px,3vw,44px);align-items:start;margin-top:22px}
-.vx-body.mid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.vx-body.tall{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+/* 2026-12-14 · 지훈 님 요청(08:36) · 움직이며 확대하는 보기를 예전 배치 그대로: 넓은 화면은 그림 왼쪽(따라 내려옴), 해설 오른쪽 */
+.vx-body{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:22px}
+.vx-textcol{max-width:680px}
+.vx-body.tall{grid-template-columns:auto minmax(0,1fr)}
 .vx-body.wide{grid-template-columns:minmax(0,1fr)}
-.vx-textcol{max-width:700px}
 .vx-body.wide .vx-textcol{max-width:800px}
+.vx-viewer{position:sticky;top:12px}
+.vx-body.wide .vx-viewer{position:static}
 
-/* 그림 칸: 줄인 판 한 장과 출처 */
-.vx-plate{margin:0;width:min(100%,calc(76vh * var(--ar)))}
-.vx-body.wide .vx-plate{width:min(100%,1100px)}
-.vx-plate .pic{background:var(--wall)}
-.vx-plate figcaption{display:flex;flex-direction:column;gap:2px;margin-top:10px;font-size:14px;line-height:1.55;color:var(--muted)}
-.vx-plate .who b{color:var(--ink)}
-.vx-plate .who{color:var(--ink2)}
-.vx-hires{align-self:flex-start;display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:0 16px;border-radius:999px;background:var(--deep);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+/* 그림 보기 */
+.vx-stage{position:relative;width:min(100%,calc(82vh * var(--ar)));aspect-ratio:var(--ar);background:var(--wall);border-radius:8px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.vx-body.tall .vx-viewer{width:min(50vw,calc(84vh * var(--ar)))}
+.vx-body.tall .vx-stage{width:100%}
+.vx-body.wide .vx-stage{width:min(100%,calc(80vh * var(--ar)))}
+.vx-stage.zoomed{touch-action:none}
+.vx-stage.drag{cursor:grabbing}
+.vx-world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.vx-world img{width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.vx-ov{position:absolute;inset:0;pointer-events:none}
+.vx-pin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;background:var(--pin);color:var(--pin-ink);font:700 14px/1 var(--sans);display:grid;place-items:center;box-shadow:0 0 0 2px rgba(0,0,0,.5);cursor:pointer;pointer-events:auto;padding:0;transition:opacity .2s}
+.vx-pin.dim{opacity:.3}
+.vx-pin:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.vx-box{position:absolute;border:3px solid #2FB7F0;box-shadow:0 0 0 2px rgba(0,0,0,.55);border-radius:3px}
+.vx-tag{position:absolute;left:-3px;bottom:100%;margin-bottom:5px;background:rgba(20,22,26,.9);color:#fff;font:500 13px/1.35 var(--sans);padding:2px 8px;border-radius:4px;white-space:nowrap}
+.vx-tag.in{bottom:auto;top:4px;left:4px;margin:0}
+.vx-tag.under{bottom:auto;top:100%;margin:5px 0 0}
+.vx-load{position:absolute;left:10px;bottom:10px;background:rgba(20,22,26,.8);color:#fff;font-size:13px;padding:5px 10px;border-radius:14px}
+.vx-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.vx-ctl button{min-width:44px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px/1 var(--sans);padding:0 14px;cursor:pointer}
+.vx-ctl .hint{font-size:13px;color:var(--muted);margin-left:4px}
+.vx-ctl .big{background:var(--accent);border-color:var(--accent);color:light-dark(#fff,#1C1A17)}
+.vx-ctl .only-full{display:none}
+.vx-cap{display:flex;flex-direction:column;gap:2px;margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
+.vx-cap b{color:var(--ink)}
+.vx-photo{font-size:13px;color:var(--muted)}
+.vx-photo a{color:inherit}
+.vx-hires{align-self:flex-start;display:inline-flex;align-items:center;min-height:40px;margin-top:6px;padding:0 16px;border-radius:999px;background:var(--deep);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
 .vx-hires:hover{background:#4a3a20}
-
-/* 부분 그림 */
-.vx-details{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.vx-details .h{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--ink)}
-.vx-details .h small{font-weight:400;color:var(--muted);font-size:13px}
-.vx-details .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px;align-items:start}
-.vx-body.wide .vx-details .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));max-width:1100px}
-.vx-det{margin:0}
-.vx-det.broad{grid-column:span 2}
-.vx-det .pic{background:var(--wall)}
-.vx-det figcaption{margin-top:6px;font-size:13.5px;line-height:1.55;color:var(--ink2)}
-.vx-det figcaption b{color:light-dark(var(--pin),#7FC6EC);margin-right:2px}
-.vx-details>.vx-src{margin-top:10px}
+.vx-spot{margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.vx-spot h3{display:flex;align-items:baseline;gap:10px;font-size:18px}
+.vx-spot .no{font:700 30px/1 var(--serif);color:var(--pin)}
+.vx-spot p{margin:8px 0 0;font-size:15px}
+.vx-spot .look b{margin-right:6px;color:var(--earth);font-size:13px}
+.vx-spot .det{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink2);font:14px/1.5 var(--sans);text-align:left;cursor:zoom-in}
+.vx-spot .det img{flex:none;width:96px;height:72px;object-fit:cover;border-radius:6px;background:var(--wall)}
+.vx-spot .det b{color:var(--earth);margin-right:4px}
+.vx-spot .det:hover{border-color:var(--accent)}
+.vx-spot .nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.vx-spot .nav button{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--ink);color:var(--bg);font:600 14px/1 var(--sans);cursor:pointer}
+.vx-spot .nav button[disabled]{opacity:.35;cursor:default}
+.vx-spot .nav .back{display:none;background:var(--soft);color:var(--ink)}
 
 /* 해설 글 */
 .vx-sum{margin:0 0 20px;padding:14px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);font-size:16px;line-height:1.8}
@@ -139,9 +161,9 @@ main.vx-main{display:flex;flex-direction:column;gap:48px;padding-top:32px;paddin
 .vx-text p{margin:0 0 1.1em}
 .vx-s{border-radius:6px;transition:background .25s}
 .vx-s.on{background:var(--hl);box-shadow:0 0 0 4px var(--hl)}
-.vx-sn{display:inline-grid;place-items:center;min-width:24px;height:24px;margin:0 6px 0 2px;padding:0 5px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font:700 12px/1 var(--sans);vertical-align:2px}
-.vx-sn.has-det{border-color:var(--pin);background:var(--pin);color:#fff;cursor:zoom-in}
-.vx-sn.has-det:hover{background:light-dark(#00557F,#2E9BD0)}
+.vx-sn{display:inline-grid;place-items:center;min-width:24px;height:24px;margin:0 6px 0 2px;padding:0 5px;border-radius:12px;border:1.5px solid var(--pin);background:transparent;color:light-dark(var(--pin),#7FC6EC);font:700 12px/1 var(--sans);vertical-align:2px;cursor:pointer}
+.vx-sn:hover,.vx-s.on .vx-sn{background:var(--pin);color:#fff}
+.vx-sn.plain{border-color:var(--line);color:var(--muted);cursor:default;background:transparent}
 .vx-ph{color:var(--muted);font-size:15px}
 .vx-ph i{font-style:normal;display:inline-block;height:10px;width:min(60%,280px);border-radius:5px;background:var(--line);margin-right:8px;vertical-align:middle}
 .vx-php .vx-s{display:flex;align-items:center;margin:3px 0}
@@ -303,6 +325,36 @@ html.vx-noscroll{overflow:hidden}
 .vx-lb-text .go{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin-top:10px;font-size:13.5px;color:#B9AFA1}
 .vx-lb-text .vx-btn.solid{background:#E6C46F;border-color:#E6C46F;color:#1C1A17}
 
+/* 크게 보기 — 그림을 화면 가득, 고른 번호의 해설 문장을 곁에 (2026-12-14 08:36 되살림) */
+.vx-viewer.vx-fullmode{--ph:clamp(180px,34vh,320px);position:fixed;inset:0;z-index:1000;width:auto!important;margin:0;padding:12px;background:#12100e;color:#EDE6DA;
+  display:grid;gap:12px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--ph);grid-template-areas:"stage" "panel"}
+.vx-viewer.vx-fullmode.side{--ph:0px;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr);grid-template-areas:"stage panel"}
+.vx-viewer.vx-fullmode.bare{--ph:52px}
+.vx-fullmode .vx-stage{grid-area:stage;justify-self:center;align-self:center;margin:0;border-radius:4px;touch-action:none;width:min(100%,calc((100vh - var(--ph) - 36px) * var(--ar)))!important}
+@supports (height:100dvh){.vx-fullmode .vx-stage{width:min(100%,calc((100dvh - var(--ph) - 36px) * var(--ar)))!important}}
+.vx-fullmode .vx-panel{grid-area:panel;min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+.vx-fullmode.side .vx-panel{padding-top:56px}
+.vx-fullmode .vx-ctl{margin-top:0}
+.vx-fullmode .vx-ctl .only-full{display:inline-block}
+.vx-fullmode .vx-ctl .hint,.vx-fullmode .vx-cap,.vx-fullmode .vx-photo{color:#B9AFA1}
+.vx-fullmode .vx-cap b{color:#EDE6DA}
+.vx-fullmode .vx-hires{background:#E6C46F;color:#1C1A17}
+.vx-fullmode .vx-spot{background:#1d1a17;border-color:#3a342d;color:#EDE6DA}
+.vx-fullmode .vx-spot .look b,.vx-fullmode .vx-spot .det b{color:#E3B98C}
+.vx-fullmode .vx-spot .det{background:#24201c;border-color:#3a342d;color:#D9D2C7}
+.vx-fullmode .vx-spot .nav button{background:#EDE6DA;color:#1C1A17}
+.vx-fullmode .vx-spot .nav .back{display:none!important}
+.vx-fullmode .vx-spot .no{color:#7FC6EC}
+.vx-fullmode.bare .vx-spot,.vx-fullmode.bare .vx-cap .l,.vx-fullmode.bare .vx-ctl .hint{display:none}
+.vx-fullmode.bare .vx-panel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;overflow:hidden}
+.vx-fullmode.bare .vx-cap{margin:0}
+.vx-fullmode .vx-closefull{display:grid}
+.vx-viewer>.vx-closefull{display:none}
+.vx-fullmode>.vx-closefull{display:grid;position:absolute}
+.vx-sent{display:block;margin:12px 0 0;padding-top:10px;border-top:1px solid #3a342d;font-size:17px;line-height:1.85;color:#F3EEE6}
+.vx-sent .vx-tn{background:#2c2620;color:#E3B98C}
+.vx-sent .vx-en{margin-left:0}
+
 /* 첫 화면 */
 .vx-home-top{padding:28px 0 40px}
 .vx-home-top h1{font-size:clamp(38px,6vw,58px);color:#fff}
@@ -334,8 +386,12 @@ html.vx-noscroll{overflow:hidden}
   .vx-facts b{font-size:22px;min-width:0}
   .vx-facts span{font-size:13px;line-height:1.4}
   .vx-toc{margin-top:-16px}
-  .vx-body.mid,.vx-body.tall{grid-template-columns:minmax(0,1fr)}
-  .vx-plate{width:min(100%,calc(70vh * var(--ar)));margin:0 auto}
+  .vx-body,.vx-body.tall{grid-template-columns:minmax(0,1fr)}
+  .vx-viewer{position:static}
+  .vx-body.tall .vx-viewer{width:auto}
+  .vx-body.tall .vx-stage{width:min(100%,calc(72vh * var(--ar)));margin:0 auto}
+  .vx-stage{width:min(100%,calc(72vh * var(--ar)))}
+  .vx-spot .nav .back{display:inline-block}
   .vx-textcol{max-width:none}
   .vx-map li{grid-template-columns:minmax(0,1fr)}
   .vx-map .go{justify-content:flex-start}
@@ -343,7 +399,7 @@ html.vx-noscroll{overflow:hidden}
   .vx-rv{padding:16px 16px}
 }
 @media (max-width:600px){
-  .vx-details .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vx-pin{width:26px;height:26px;margin:-13px 0 0 -13px;font-size:12px}
   .vx-fig .row{grid-template-columns:minmax(0,1fr)}
   .vx-text{font-size:16px}
   .vx-marys .row{gap:8px}
@@ -358,13 +414,13 @@ html.vx-noscroll{overflow:hidden}
   body{background:#fff}
   .vx-top{padding:14px 0 18px}
   .vx-chip,.vx-pill,.vx-btns,.vx-pop,.vx-toc,.vx-note,.vx-modal,.vx-lightbox,.vx-closefull,.no-print{display:none!important}
-  .vx-body,.vx-body.tall,.vx-body.mid{display:block}
-  .vx-plate{width:min(100%,14cm,calc(18cm * var(--ar)))!important;margin:0 auto;break-inside:avoid}
-  .vx-details{break-inside:avoid}
-  .vx-details .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vx-ctl,.vx-spot,.vx-load{display:none!important}
+  .vx-viewer{position:static;width:auto!important}
+  .vx-stage{width:min(100%,15cm,calc(20cm * var(--ar)))!important;margin:0 auto;break-inside:avoid}
+  .vx-body,.vx-body.tall{display:block}
   .vx-textcol{max-width:none;margin-top:14px}
   .vx-text{font-size:11pt;line-height:1.75}
-  .vx-sn.has-det{background:#00699F;color:#fff}
+  .vx-sn{border-color:#00699F;color:#00699F}
   .vx-gl{border-bottom:0}
   .vx-work,.vx-comp{break-before:page}
   .vx-fig,.vx-qs,.vx-map,.vx-back details,.vx-next,.vx-vcs,.vx-sum,.vx-ncard{break-inside:avoid}
@@ -374,5 +430,5 @@ html.vx-noscroll{overflow:hidden}
   .vx-text p:last-of-type{orphans:3}
   main.vx-main{gap:24px}
   .vx-rv{border-width:1px}
-  .vx-details .h small,.vx-lb-text{display:none}
+  .vx-lb-text{display:none}
 }
