@@ -7,8 +7,9 @@
 <title>페이지 만들기 — 그림으로 읽는 성경</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="exhibit.css?v=8"><!-- 2026-12-14 · 지훈 님 요청 · VCS 최종본 공통 파일(v8)에 맞춤: 미리보기 위에 검토 안내판이 붙고, 영어는 꺼 둔 채로 시작한다(안내판의 'English' 단추로 켬) -->
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="exhibit.css?v=9"><!-- 2026-12-14 · 지훈 님 요청 · VCS 최종본 공통 파일(v8)에 맞춤: 미리보기 위에 검토 안내판이 붙고, 영어는 꺼 둔 채로 시작한다(안내판의 'English' 단추로 켬)
+     2026-12-14 09:04 지훈 님 요청 · 새 디자인(울트라마린 벽, 고운바탕+IBM Plex Sans KR)과 더 줄인 그림에 맞춰 v9로 -->
 <style>
 .tool{display:flex;flex-direction:column;gap:20px;padding-top:28px;padding-bottom:40px;max-width:880px}
 .step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
@@ -114,7 +115,7 @@
   let EX = null, rows = null, notes = [], fileName = '', timer = 0;
 
   const s = document.createElement('script');
-  s.src = `data/${exId}.js?v=8`;
+  s.src = `data/${exId}.js?v=9`;
   s.onload = () => { EX = window.VCS_EXHIBIT; $('tool-title').textContent = `전시 페이지 만들기 — ${EX.title}`; $('fname').textContent = `${EX.id}.js`; $('rname').textContent = `${EX.id}.review.js`; };
   s.onerror = () => say('bad', `전시 자료(data/${exId}.js)를 찾지 못했어요.`);
   document.head.append(s);
@@ -365,7 +366,7 @@
   });
 })();
 </script>
-<script src="site.js?v=8"></script>
-<script src="exhibit.js?v=8"></script>
+<script src="site.js?v=9"></script>
+<script src="exhibit.js?v=9"></script>
 </body>
 </html>
