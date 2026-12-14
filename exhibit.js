@@ -8,7 +8,7 @@
      - 그림은 일부러 줄인 판(열화판)으로 싣고, 그림마다 'VCS에서 고화질로 보기'로 이어 준다.
        VCS에 가서 원본을 볼 때의 만족감이 커지도록 하려는 것이다. 그림 곁에 '위키미디어 공용 · 라이선스 · VCS가 제공한 그림이 아닙니다'.
      - 08:36 요청: 움직이며 확대하는 보기(그림 위 번호를 누르거나 문장 번호를 누르면 그 자리로 다가감)를 예전처럼 되살림.
-       확대용 그림도 원본의 절반쯤으로 줄였다. 아주 작은 부분은 잘라 낸 '부분 그림'을 '그림에서 볼 것' 칸에 함께 보인다.
+       확대용 그림도 줄인 판이다(09:04 요청으로 더 줄임: 처음 그림 긴 쪽 500~700px, 확대용 900~1100px). 아주 작은 부분은 잘라 낸 '부분 그림'을 '그림에서 볼 것' 칸에 함께 보인다.
      - 해설마다 '한눈에' 요약, 위쪽 VCS 소개와 차례, 끝에 'VCS에서 이어 보기'를 더했다.
      - 08:36 요청: 검토용 링크도 승인 뒤 독자가 볼 모습 그대로 연다. 검토 도구(영어 원문, 덧붙인 글의 영어, 안내판, 메모)는
        지우지 않고 꺼 두었다가, VCS가 원하면 링크 끝에 &tools 를 붙여 켠다. */
@@ -155,7 +155,9 @@
       this.bareBtn, this.hint);
     this.cap = o.cap || el('div', { class: 'vx-cap' });
     this.card = el('div', { class: 'vx-spot', 'aria-live': 'polite' });
-    this.panel = el('div', { class: 'vx-panel' }, this.ctl, this.cap, this.card);
+    // 2026-12-14 · 지훈 님 요청(09:04) · 디자인 다듬기: '그림에서 볼 것'(누를 때마다 바뀌는 칸)을 그림 이름표보다 위에 —
+    // 그림이 따라 내려오는 넓은 화면에서도 번호를 누르면 그 설명이 화면 안에 보이도록
+    this.panel = el('div', { class: 'vx-panel' }, this.ctl, this.card, this.cap);
     this.closeX = el('button', { type: 'button', class: 'vx-closefull', 'aria-label': '크게 보기 닫기', onclick: () => this.closeFull() }, '✕');
     this.root = el('div', { class: 'vx-viewer' }, this.stage, this.panel, this.closeX);
     this.root.style.setProperty('--ar', String(this.ar));
@@ -174,19 +176,22 @@
     sx(x) { return this.v.tx + this.v.s * x / this.W0 * this.W; },
     sy(y) { return this.v.ty + this.v.s * y / this.H0 * this.H; },
     draw() {
-      const v = this.v;
-      this.world.style.transform = `translate(${v.tx}px,${v.ty}px) scale(${v.s})`;
+      const v = this.v, W = this.W, H = this.H;
+      /* 2026-12-14 09:04 · 지훈 님 요청(디자인 다듬기) · 그림의 움직임과 번호·네모의 자리를 px 대신 %로 적는다.
+         그림 칸의 크기가 바뀌어도(인쇄·PDF처럼 다시 그리지 않는 때에도) 번호가 제자리에 있고, PDF가 저절로 작아지지 않는다. */
+      const px = x => this.sx(x) / W * 100, py = y => this.sy(y) / H * 100;
+      this.world.style.transform = `translate(${v.tx / W * 100}%,${v.ty / H * 100}%) scale(${v.s})`;
       for (const p of this.pins) {
         const q = this.by.get(+p.dataset.n).pins[+p.dataset.i];
-        p.style.left = this.sx(q[0]) + 'px'; p.style.top = this.sy(q[1]) + 'px';
+        p.style.left = px(q[0]) + '%'; p.style.top = py(q[1]) + '%';
       }
       this.boxes.replaceChildren();
       const a = this.by.get(this.active);
       if (a) {
         a.boxes.forEach((b, j) => {
           const d = el('div', { class: 'vx-box' });
-          d.style.left = this.sx(b[0]) + 'px'; d.style.top = this.sy(b[1]) + 'px';
-          d.style.width = (this.sx(b[2]) - this.sx(b[0])) + 'px'; d.style.height = (this.sy(b[3]) - this.sy(b[1])) + 'px';
+          d.style.left = px(b[0]) + '%'; d.style.top = py(b[1]) + '%';
+          d.style.width = (px(b[2]) - px(b[0])) + '%'; d.style.height = (py(b[3]) - py(b[1])) + '%';
           const t = a.tags ? a.tags[j] : '';
           if (t) {
             const at = (a.tagAt && a.tagAt[j]) || 'above';
@@ -229,8 +234,8 @@
       const a = this.by.get(this.active), sec = this.sec;
       if (!a) {
         this.card.replaceChildren(...[
-          el('p', { style: 'margin:0' }, '그림 위 번호는 해설의 문장 번호예요. 번호를 누르면 그 문장이 말하는 곳으로 다가갑니다.'),
-          sec.viewNote ? el('p', { style: 'margin:6px 0 0;color:var(--muted);font-size:14px' }, sec.viewNote) : null,
+          el('p', { class: 'intro' }, '그림 위 번호는 해설의 문장 번호예요. 번호를 누르면 그 문장이 말하는 곳으로 다가갑니다.'),
+          sec.viewNote ? el('p', { class: 'note' }, sec.viewNote) : null,
           this.order.length ? el('div', { class: 'nav' }, el('button', { type: 'button', onclick: () => this.onPick(this.order[0], 'nav') }, `${this.order[0]}번부터 보기`)) : null].filter(Boolean));
         return;
       }
@@ -532,22 +537,35 @@
     const srcText = c => (c.author ? `사진: ${c.author}, ${c.authorSite}, License ${c.license} · 위키미디어 공용` : `이미지: 위키미디어 공용 · ${c.license}`);
     const srcEn = c => `Image: Wikimedia Commons, “${c.file}”${c.author ? `, photograph by ${c.author} (${c.authorSite})` : ''}, ${c.licenseEn || c.license}; reduced in size${c.changesEn ? ` (${c.changesEn})` : ''}. Labelled “not supplied by the VCS”, with the link “See the high-resolution image on the VCS”.`;
 
-    /* 머리 */
-    root.append(el('header', { class: 'vx-top' }, el('div', { class: 'vx-wrap' },
+    /* 머리 — 2026-12-14 · 지훈 님 요청(09:04) · 디자인을 더 예쁘고 완성도 있게: 성모의 망토 빛(울트라마린) 벽에
+       이 전시의 그림 세 점을 나란히 걸어, 첫눈에 전시 전체가 보이게 한다. 그림을 누르면 그 해설로 간다. */
+    const titleOf = id => (T && T.sections[id] && T.sections[id].title) || ex.sections[id].en;
+    root.append(el('header', { class: 'vx-hero' }, el('div', { class: 'vx-wrap' },
       el('div', { class: 'vx-bar' },
         el('nav', { class: 'vx-crumb', 'aria-label': '현재 위치' },
           el('a', { class: 'vx-brand', href: site.home }, el('b', null, site.name), el('small', null, site.sub)),
           el('span', { 'aria-hidden': 'true' }, '›'), el('span', null, ex.book)),
         el('a', { class: 'vx-pill', href: ex.vcs }, 'VCS 원문 보기 (영어) ↗')),
-      el('p', { class: 'vx-ref' }, ex.passage.ko),
-      el('h1', null, ex.title),
-      el('p', { class: 'vx-orig', lang: 'en' }, ex.original),
-      el('p', { class: 'vx-meta' }, `해설 ${ex.author} · 그림 ${works.length}점 · 옮긴이 ${ex.translator.ko}`))));
+      el('div', { class: 'vx-hero-in' },
+        el('div', { class: 'vx-hero-t' },
+          el('p', { class: 'vx-ref' }, ex.passage.ko),
+          el('h1', null, ex.title),
+          el('p', { class: 'vx-orig', lang: 'en' }, ex.original),
+          el('p', { class: 'vx-meta' }, el('span', null, `해설 ${ex.author}`), el('span', null, `옮긴이 ${ex.translator.ko}`))),
+        el('nav', { class: 'vx-hang', 'aria-label': `이 전시의 그림 ${works.length}점`, style: `--sum:${works.reduce((a, id) => a + ex.sections[id].image.w / ex.sections[id].image.h, 0).toFixed(3)};--n:${works.length}` }, works.map(id => {
+          const s = ex.sections[id];
+          return el('a', { class: 'vx-hung', href: `#${id}`, onclick: e => jump(e, id), style: `--ar:${s.image.w / s.image.h}` },
+            el('span', { class: 'frame' }, el('img', { src: s.image.lo, alt: '', width: Math.round(200 * s.image.w / s.image.h), height: 200, decoding: 'async' })),
+            el('span', { class: 'cap' }, el('b', null, `그림 ${s.no}`), el('span', { class: 't' }, titleOf(id)), el('span', { class: 'a' }, s.short || s.work.artist)));
+        }))),
+      el('nav', { class: 'vx-jump', 'aria-label': '차례' },
+        [['vx-passage-sec', '본문과 구절 지도']].concat(ex.order.filter(id => ex.sections[id].kind !== 'work').map(id => [id, '비교 해설']), ex.more && V ? [['vx-next', 'VCS에서 이어 보기']] : [])
+          .map(([h, t]) => el('a', { href: `#${h}`, onclick: e => jump(e, h) }, t))))));
 
     root.append(el('div', { class: 'vx-notice' }, el('div', { class: 'vx-wrap' }, el('p', null,
       T ? `이 글은 Visual Commentary on Scripture(VCS, 킹스 칼리지 런던)의 전시 「${ex.original}」의 한국어 번역입니다. VCS의 허락을 받아 옮겼습니다. `
         : `Visual Commentary on Scripture(VCS, 킹스 칼리지 런던)의 전시 「${ex.original}」 한국어판을 준비하는 페이지입니다. `,
-      el('a', { href: ex.vcs }, '원문 보기 →')))));
+      el('a', { href: ex.vcs }, '원문 보기 ↗')))));
 
     const main = el('main', { class: 'vx-wrap vx-main', id: 'main' });
     root.append(main);
@@ -560,56 +578,45 @@
       const ko = f.why === 'missing' ? '사이트에 아직 잠금 파일이 없어요. 파일을 막 올렸다면 1~2분 뒤에 다시 열어 보세요.'
         : f.why === 'mismatch' ? `이 링크는 지금 사이트에 올라가 있는 잠금 파일${when}과 짝이 아니에요. 페이지 만들기에 지금 보이는 링크를 쓰거나, 이 링크와 함께 받은 파일을 다시 올려 주세요. 파일을 막 올렸다면 1~2분 뒤에 다시 열어 보세요.`
         : `검토용 링크로 번역을 열지 못했어요. 링크가 끝까지 복사됐는지, 지금 올라가 있는 잠금 파일${when}과 짝인지 확인해 주세요. 파일을 막 올렸다면 1~2분 뒤에 다시 열어 보세요.`;
-      main.append(el('p', { class: 'vx-pending' }, ko, ' · ', el('span', { lang: 'en' }, 'This preview link could not open the translation. If the file was just updated, please try again in a minute or two.')));
+      main.append(el('p', { class: 'vx-pending' }, ko, ' ', el('span', { lang: 'en' }, 'This preview link could not open the translation. If the file was just updated, please try again in a minute or two.')));
     }
     if (!T) main.append(el('p', { class: 'vx-pending' }, '해설 번역은 VCS의 확인을 받은 뒤 이 자리에 실립니다. 지금은 문장 번호와 그림만 보입니다.'));
 
-    /* VCS 소개 — 2026-12-14 · 지훈 님 요청 · VCS를 잘 소개하는 데 초점: 이 해설이 어디서 왔는지 맨 먼저 알린다 */
+    /* VCS 소개 — 2026-12-14 · 지훈 님 요청 · VCS를 잘 소개하는 데 초점: 이 해설이 어디서 왔는지 맨 먼저 알린다.
+       (09:04) 숫자는 상자 대신 글 속에 — 꾸밈보다 읽히는 쪽으로 */
     if (V) {
       main.append(el('section', { class: 'vx-vcs', id: 'vx-vcs', 'aria-labelledby': 'vx-vcs-h' },
+        el('h2', { id: 'vx-vcs-h' }, '이 해설은 VCS에서 왔어요'),
         el('div', { class: 'txt' },
-          el('p', { class: 'vx-eyebrow' }, 'VCS 소개'),
-          el('h2', { id: 'vx-vcs-h' }, '이 해설은 VCS에서 왔어요'),
           el('p', null, V.intro.ko),
           ex.about ? el('p', null, ex.about.author.ko, ' ', ex.about.audio.ko) : null,
           EN(V.intro.en), ex.about ? EN(`${ex.about.author.en} ${ex.about.audio.en}`) : null,
-          el('p', { class: 'vx-btns' },
-            el('a', { class: 'vx-btn solid', href: ex.vcs }, `VCS에서 「${ex.original}」 보기 ↗`),
-            el('a', { class: 'vx-btn', href: V.home }, 'VCS 둘러보기 ↗')),
           noteBtn('vcs', 'Site addition — introduction to the VCS', V.intro.en)),
-        el('ul', { class: 'vx-facts' }, V.facts.map(f => el('li', null, el('b', null, f.big), el('span', null, f.ko), tools ? el('span', { class: 'vx-en', lang: 'en' }, f.en) : null)))));
+        el('p', { class: 'vx-btns' },
+          el('a', { class: 'vx-btn solid', href: ex.vcs }, `VCS에서 「${ex.original}」 보기 ↗`),
+          el('a', { class: 'vx-btn', href: V.home }, 'VCS 둘러보기 ↗'))));
     }
 
-    /* 차례 */
-    const tocItems = [['vx-passage-sec', '본문']].concat(works.map(id => [id, `그림 ${ex.sections[id].no} · ${ex.sections[id].short || ex.sections[id].work.artist}`]),
-      ex.order.filter(id => ex.sections[id].kind !== 'work').map(id => [id, '비교 해설']), ex.more && V ? [['vx-next', 'VCS에서 이어 보기']] : []);
-    main.append(el('nav', { class: 'vx-toc', 'aria-label': '차례' },
-      el('span', { class: 'l' }, '차례'),
-      tocItems.map(([h, t]) => el('a', { href: `#${h}`, onclick: e => jump(e, h) }, t))));
-
-    /* 본문 */
-    main.append(el('section', { class: 'vx-card vx-passage', id: 'vx-passage-sec', 'aria-labelledby': 'vx-passage' },
-      el('div', { class: 'top' },
-        el('div', null, el('p', { class: 'vx-eyebrow' }, '본문'), el('h2', { id: 'vx-passage' }, ex.passage.ko)),
-        el('div', { class: 'vx-btns' },
+    /* 본문과 구절 지도 — 한 자리에 나란히 */
+    main.append(el('section', { class: 'vx-passage', id: 'vx-passage-sec', 'aria-labelledby': 'vx-passage' },
+      el('div', { class: 'p-text' },
+        el('h2', { id: 'vx-passage' }, ex.passage.ko),
+        ex.passage.story ? el('p', { class: 'vx-story' }, ex.passage.story.ko) : null,
+        ex.passage.story ? EN(ex.passage.story.en) : null,
+        ex.passage.story ? noteBtn('passage', 'Site addition — the story in two sentences', ex.passage.story.en) : null,
+        el('p', { class: 'vx-btns' },
           el('a', { class: 'vx-btn solid', href: ex.passage.bible }, '개역개정으로 읽기 ↗'),
           el('a', { class: 'vx-btn', href: ex.vcs }, '영어 본문 (VCS) ↗'))),
-      ex.passage.story ? el('p', { class: 'vx-story' }, ex.passage.story.ko) : null,
-      ex.passage.story ? EN(ex.passage.story.en) : null,
-      ex.passage.story ? noteBtn('passage', 'Site addition — the story in two sentences', ex.passage.story.en) : null));
-
-    if (ex.verses && ex.verses.length) {
-      main.append(el('section', { class: 'vx-card vx-map', 'aria-labelledby': 'vx-map' },
-        el('h2', { id: 'vx-map' }, '구절 지도'),
-        el('p', { class: 'vx-lead' }, '본문의 한 구절을 화가들은 어떻게 그렸을까요? 단추를 누르면 그 문장으로 갑니다.'),
+      ex.verses && ex.verses.length ? el('div', { class: 'vx-map' },
+        el('h3', null, '구절 지도'),
+        el('p', { class: 'vx-lead' }, '본문의 한 구절을 화가들은 어떻게 그렸을까요? 단추를 누르면 그 문장으로 가서 그림이 그 자리로 다가가요.'),
         EN('Site addition — verse map: each verse of Luke 1:26–38 (quoted briefly from the Korean Bible) links to the sentences of the commentaries that discuss it.'),
         el('ul', null, ex.verses.map(v => el('li', null,
-          el('div', null, el('span', { class: 'v' }, v.v),
+          el('p', { class: 'vv' }, el('span', { class: 'v' }, v.v),
             v.desc ? el('span', { class: 'd' }, v.desc)
               : v.url ? el('a', { href: v.url }, el('q', null, v.text)) : el('q', null, v.text)),
-          el('div', { class: 'go' }, v.go.map(([id, n]) => el('button', { type: 'button', class: 'vx-chip', onclick: () => api.go(id, n) }, `${workLabel(id)} · ${n}번`)))))),
-        noteBtn('map', 'Site addition — verse map')));
-    }
+          el('p', { class: 'go' }, v.go.map(([id, n]) => el('button', { type: 'button', class: 'vx-chip', onclick: () => api.go(id, n) }, `${workLabel(id)} · ${n}번`)))))),
+        noteBtn('map', 'Site addition — verse map')) : null));
 
     /* 부분 그림 열기 */
     const openDetail = (id, i) => {
@@ -620,7 +627,7 @@
     /* 뒷이야기: 더 궁금한 독자를 위해 이 사이트가 덧붙인 글. 접어 두고, 인쇄할 때는 펼친다 */
     const backTo = (id, n) => api.go(id, n);
     const backBlock = (id, list) => el('div', { class: 'vx-back' },
-      el('p', { class: 'tag' }, '뒷이야기 · 이 사이트가 덧붙인 글'),
+      el('p', { class: 'tag' }, el('b', null, '뒷이야기'), el('span', null, '더 궁금한 분을 위해 이 사이트가 덧붙인 글이에요')),
       list.map((b, i) => el('details', null,
         el('summary', null, b.title),
         el('div', { class: 'in' },
@@ -692,7 +699,8 @@
 
     /* 한눈에 — 이 사이트가 쓴 쉬운 요약 (번역이 실릴 때만) */
     const summaryBox = (id, sec) => (T && sec.summary ? el('div', { class: 'vx-sum' },
-      el('p', { class: 'tag' }, el('b', null, '한눈에'), el('span', null, '이 사이트가 정리한 요약이에요 · 해설 원문은 아래에')),
+      // 2026-12-14 · 지훈 님 요청(09:04) · 디자인 다듬기: 요약은 이 사이트의 글, 아래 해설은 VCS 글의 번역임을 또렷이
+      el('p', { class: 'tag' }, el('b', null, '한눈에'), el('span', null, '이 사이트가 정리한 요약이에요. VCS 해설의 번역은 아래에 있어요.')),
       el('p', null, sec.summary.ko),
       EN(`Site addition — summary: ${sec.summary.en}`),
       noteBtn(`sum:${id}`, `Site addition — summary before “${sec.en}”`, sec.summary.en)) : null);
@@ -705,10 +713,11 @@
     const head = (id, sec, t, eyebrow) => {
       const sub = [sec.en, `해설 ${ex.author}`];
       if (t.minutes) sub.push(`읽는 시간 약 ${t.minutes}분`);
+      // 2026-12-14 · 지훈 님 요청(09:04) · 디자인 다듬기: 덧붙은 정보는 가운뎃점 대신 간격으로 나눈다
       return el('div', { class: 'vx-head' },
-        el('p', { class: 'vx-eyebrow' }, eyebrow),
+        el('p', { class: 'vx-no' }, eyebrow),
         el('h2', { id: `${id}-h` }, t.title || sec.en),
-        el('p', { class: 'vx-sub' }, (t.title ? sub : sub.slice(1)).join(' · ')));
+        el('p', { class: 'vx-sub' }, (t.title ? sub : sub.slice(1)).map((x, i) => el('span', i === 0 && t.title ? { lang: 'en' } : null, x))));
     };
 
     /* 그림 아래 설명: 작품 정보, 출처(줄인 판 · VCS가 제공한 그림이 아님), VCS 고화질 링크 */
@@ -765,7 +774,7 @@
         el('p', { class: 'tag' }, '이 사이트가 덧붙인 질문 · VCS의 글이 아닙니다'),
         el('h2', { id: 'vx-qs' }, '함께 이야기해 볼 질문'),
         el('ol', null, ex.questions.map((q, i) => el('li', null, q, ex.questionsEn ? EN(ex.questionsEn[i], 'span') : null))),
-        ex.course ? el('a', { href: ex.course.href, class: 'course' }, ex.course.label + ' →') : null,
+        ex.course ? el('a', { href: ex.course.href, class: 'course' }, ex.course.label + ' ↗') : null, // 09:04 디자인 다듬기: 다른 사이트로 가는 링크라 ↗
         EN('Site addition — discussion questions, with a link to this site’s Advent course for church teachers.'),
         noteBtn('qs', 'Site addition — discussion questions')));
     }
@@ -774,7 +783,6 @@
     if (V && ex.more) {
       const M = ex.more;
       main.append(el('section', { class: 'vx-next', id: 'vx-next', 'aria-labelledby': 'vx-next-h' },
-        el('p', { class: 'vx-eyebrow' }, 'VCS에서 이어 보기'),
         el('h2', { id: 'vx-next-h' }, '이야기는 VCS에서 계속돼요'),
         el('p', { class: 'lead' }, M.lead.ko, ' ', V.tip.ko),
         EN(`Site addition — “Continue on the VCS”: ${M.lead.en} ${V.tip.en}`),
@@ -796,7 +804,7 @@
           el('a', { href: s.href, lang: 'en' }, s.title, ' ↗'),
           el('span', null, s.ko),
           EN(s.en, 'span')))),
-        el('p', { class: 'vx-browse' }, el('b', null, 'VCS 둘러보기'), ' ', V.browse.map((b, i) => [i ? ' · ' : '', el('a', { href: b.href }, b.ko)])),
+        el('p', { class: 'vx-browse' }, el('b', null, 'VCS 둘러보기'), V.browse.map(b => el('a', { href: b.href }, b.ko))),
         el('p', { class: 'vx-btns' }, el('a', { class: 'vx-btn solid', href: V.home }, 'VCS 첫 화면으로 ↗')),
         noteBtn('next', 'Site addition — “Continue on the VCS”', M.lead.en)));
     }
@@ -826,8 +834,8 @@
       el('h3', null, '그림 · Images'),
       el('ul', null, works.map(imgLine),
         figs.map(f => el('li', null, f.credit.text, ' 이미지: ', f.credit.files.map((c, i) => [i ? ', ' : '', el('a', { href: c.url }, `위키미디어 공용 「${c.file}」`), `, ${c.license}`]), '.'))),
-      el('p', null, '이 페이지의 그림은 모두 위키미디어 공용의 파일을 일부러 작게 줄여 실은 것이고(확대해도 원본의 절반쯤까지만 보여요), 부분 그림도 같은 파일에서 잘라 냈습니다. 그림 위의 번호와 네모는 해설의 문장이 가리키는 곳을 보여 드리려고 이 사이트가 얹은 것입니다. ', el('b', null, 'VCS가 제공한 그림이 아닙니다.'), ' 고화질 그림은 VCS의 원문 전시에서 볼 수 있습니다.'),
-      el('p', { lang: 'en' }, 'All images on this page are files from Wikimedia Commons, deliberately reduced in size (even when zoomed, about half of the original resolution); the details are cropped from the same files. The numbers and boxes on the paintings are added by this site to show where each sentence points. None of the images is supplied by the VCS. High-resolution images can be seen in the original exhibition on the VCS.')));
+      el('p', null, '이 페이지의 그림은 모두 위키미디어 공용의 파일을 일부러 작게 줄여 실은 것이고(확대해도 원본보다 한참 작은 그림이에요), 부분 그림도 같은 파일에서 잘라 냈습니다. 그림 위의 번호와 네모는 해설의 문장이 가리키는 곳을 보여 드리려고 이 사이트가 얹은 것입니다. ', el('b', null, 'VCS가 제공한 그림이 아닙니다.'), ' 고화질 그림은 VCS의 원문 전시에서 볼 수 있습니다.'),
+      el('p', { lang: 'en' }, 'All images on this page are files from Wikimedia Commons, deliberately reduced in size (even when zoomed, well below the original resolution); the details are cropped from the same files. The numbers and boxes on the paintings are added by this site to show where each sentence points. None of the images is supplied by the VCS. High-resolution images can be seen in the original exhibition on the VCS.')));
 
     root.append(footer(site));
 
@@ -923,7 +931,7 @@
           el('li', null, 'Everything this site adds is marked “Site addition”, with an English version below it in this copy only: the introduction to the VCS, the “look first” prompts, the short summaries, the details and their captions, the verse map, the background notes, the questions and “Continue on the VCS”.'),
           el('li', null, 'Translator’s notes inside the text are marked 옮긴이 (“translator”). Words with a dotted underline open a short explanation (glossary, listed below).'),
           el('li', null, 'As before, the numbers on each painting match the sentence numbers. Choosing a number (on the painting or in the text) moves and zooms the painting to the place the sentence describes; for very small details the note beside the painting also shows a small crop.'))),
-        det('Images and credits', false, el('p', { lang: 'en' }, 'Every image is a Wikimedia Commons file, deliberately reduced in size (even when zoomed, about half of the original resolution), labelled with its source and licence and with the words “VCS가 제공한 그림이 아닙니다” (“not supplied by the VCS”). The numbers and boxes on the paintings are this site’s guides to the sentences. Each painting links to its place in your exhibition with “VCS에서 고화질로 보기” (“See the high-resolution image on the VCS”).'), imgTable),
+        det('Images and credits', false, el('p', { lang: 'en' }, 'Every image is a Wikimedia Commons file, deliberately reduced in size (even when zoomed, well below the original resolution), labelled with its source and licence and with the words “VCS가 제공한 그림이 아닙니다” (“not supplied by the VCS”). The numbers and boxes on the paintings are this site’s guides to the sentences. Each painting links to its place in your exhibition with “VCS에서 고화질로 보기” (“See the high-resolution image on the VCS”).'), imgTable),
         gl.length ? det(`Words explained in pop-ups (${gl.length}, site addition)`, false, el('ul', { class: 'vx-rv-gl', lang: 'en' }, gl.map(g => el('li', null, el('b', null, g.t), ' — ', g.en || '')))) : null);
       const notesDet = det('Your notes', false, noteState, notesWrap);
       panel.append(notesDet);
@@ -999,5 +1007,5 @@
     document.querySelectorAll('details[data-print-open]').forEach(d => { d.open = false; delete d.dataset.printOpen; });
   });
 
-  window.VCSExhibit = { render, boot, seal, unseal, footer, version: '8' };
+  window.VCSExhibit = { render, boot, seal, unseal, footer, version: '9' }; // 2026-12-14 09:04 · 새 디자인·더 줄인 그림으로 9
 })();

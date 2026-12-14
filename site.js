@@ -10,14 +10,10 @@ window.VCS_SITE = {
   vcs: {
     home: 'https://thevcs.org/',
     intro: {
-      ko: 'VCS(The Visual Commentary on Scripture)는 영국 킹스 칼리지 런던의 신학·종교학부에서 펴내는 무료 온라인 자료예요. 성경 본문 하나를 그림 세 점과 함께 읽는데, 신학자·미술사학자·성서학자가 그림마다 해설을 쓰고 세 그림을 함께 보는 비교 해설로 마무리해요.',
-      en: 'Site addition — introduction to the VCS: the VCS is a free online publication from the Department of Theology and Religious Studies at King’s College London. Each exhibition reads one Bible passage with three artworks; theologians, art historians and biblical scholars write a commentary on each work and a comparative commentary on all three.'
+      // 2026-12-14 · 지훈 님 요청(09:04) · 숫자는 상자 대신 글 속에 (전시 400개 넘게·고화질 그림 1,200점 넘게 — thevcs.org 첫 화면)
+      ko: 'VCS(The Visual Commentary on Scripture)는 영국 킹스 칼리지 런던의 신학·종교학부에서 펴내는 무료 온라인 자료예요. 성경 본문 하나를 그림 세 점과 함께 읽는데, 신학자·미술사학자·성서학자가 그림마다 해설을 쓰고 세 그림을 함께 보는 비교 해설로 마무리해요. 이렇게 엮은 전시가 400개가 넘고, 고화질 그림도 1,200점이 넘어요.',
+      en: 'Site addition — introduction to the VCS: the VCS is a free online publication from the Department of Theology and Religious Studies at King’s College London. Each exhibition reads one Bible passage with three artworks; theologians, art historians and biblical scholars write a commentary on each work and a comparative commentary on all three. There are over 400 exhibitions and more than 1,200 high-resolution artworks.'
     },
-    facts: [
-      { big: '400+', ko: '전시', en: 'exhibitions' },
-      { big: '1,200+', ko: '고화질 그림', en: 'high-resolution artworks' },
-      { big: '무료', ko: '누구나 볼 수 있어요', en: 'free to all' }
-    ],
     stay: [
       {
         title: 'Bible & Art Daily', href: 'https://thevcs.org/bible-and-art-daily',
