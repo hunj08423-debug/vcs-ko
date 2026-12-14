@@ -8,7 +8,8 @@
      - 그림은 일부러 줄인 판(열화판)으로 싣고, 그림마다 'VCS에서 고화질로 보기'로 이어 준다.
        VCS에 가서 원본을 볼 때의 만족감이 커지도록 하려는 것이다. 그림 곁에 '위키미디어 공용 · 라이선스 · VCS가 제공한 그림이 아닙니다'.
      - 08:36 요청: 움직이며 확대하는 보기(그림 위 번호를 누르거나 문장 번호를 누르면 그 자리로 다가감)를 예전처럼 되살림.
-       확대용 그림도 줄인 판이다(09:04 요청으로 더 줄임: 처음 그림 긴 쪽 500~700px, 확대용 900~1100px). 아주 작은 부분은 잘라 낸 '부분 그림'을 '그림에서 볼 것' 칸에 함께 보인다.
+       확대용 그림도 줄인 판이다(09:04 요청으로 더 줄였다가, 12:28 요청으로 '딱 알아볼 수 있을 만큼' 되돌림: 처음 그림 긴 쪽 500~700px,
+       확대용 긴 쪽 1000~1600px, 그림이 화면에서 두 배 넘게 늘어나기 전까지만 확대). 아주 작은 부분은 잘라 낸 '부분 그림'을 '그림에서 볼 것' 칸에 함께 보인다.
      - 해설마다 '한눈에' 요약, 위쪽 VCS 소개와 차례, 끝에 'VCS에서 이어 보기'를 더했다.
      - 08:36 요청: 검토용 링크도 승인 뒤 독자가 볼 모습 그대로 연다. 검토 도구(영어 원문, 덧붙인 글의 영어, 안내판, 메모)는
        지우지 않고 꺼 두었다가, VCS가 원하면 링크 끝에 &tools 를 붙여 켠다. */
@@ -118,10 +119,14 @@
   /* 그림 확대 보기 하나 — 2026-12-14 · 지훈 님 요청(08:36) · '움직이며 확대하는 보기'를 예전 모습 그대로 되살림.
      달라진 점: 그림은 줄인 판(lo·hi 모두 열화판), 그림 아래 설명에 출처와 'VCS에서 고화질로 보기',
      '그림에서 볼 것' 칸에 그 문장의 부분 그림(있으면). o = { onPick, cap, detBy, onDetail } */
+  const STRETCH = 2; // 2026-12-14 12:28 · 지훈 님 요청 · 줄인 그림을 화면에서 최대 몇 배까지 늘려 보여 줄지 (넘으면 뭉개져 알아보기 어려움)
   function Viewer(id, sec, o) {
     const im = sec.image, self = this, onPick = o.onPick;
     this.id = id; this.sec = sec; this.detBy = o.detBy || new Map(); this.onDetail = o.onDetail || (() => { });
     this.W0 = im.ref; this.H0 = im.ref * im.h / im.w; this.SMAX = im.smax || 6;
+    // 2026-12-14 12:28 · 지훈 님 요청('화질이 너무 심하네요 … 딱 알아볼 수 있을 만큼') · 줄인 그림을 너무 크게 키우면 뭉개져 알아볼 수 없다.
+    // 그래서 확대는 그림이 화면에서 두 배(STRETCH) 넘게 늘어나기 전까지만 한다. HIW = 확대용 그림의 너비(px, 자료의 hiw)
+    this.HIW = im.hiw || 0;
     this.by = new Map((sec.spots || []).map(s => [s.n, s]));
     this.order = (sec.spots || []).map(s => s.n);
     this.v = { s: 1, tx: 0, ty: 0 }; this.W = 1; this.H = 1; this.active = null; this.anim = 0;
@@ -169,8 +174,10 @@
   }
   Viewer.prototype = {
     measure() { const r = this.stage.getBoundingClientRect(); this.W = r.width || 1; this.H = r.height || 1; },
+    // 지금 그림 칸의 너비에서 허락하는 가장 큰 배율 (12:28 요청 — 위 HIW 설명). 화면이 아주 커도 1.5배까지는 키울 수 있게
+    smax() { return this.HIW ? Math.min(this.SMAX, Math.max(1.5, STRETCH * this.HIW / this.W)) : this.SMAX; },
     clamp(t) {
-      const s = Math.min(this.SMAX, Math.max(1, t.s));
+      const s = Math.min(this.smax(), Math.max(1, t.s));
       return { s, tx: Math.min(0, Math.max(this.W - s * this.W, t.tx)), ty: Math.min(0, Math.max(this.H - s * this.H, t.ty)) };
     },
     sx(x) { return this.v.tx + this.v.s * x / this.W0 * this.W; },
@@ -219,7 +226,7 @@
       const x0 = Math.min(...boxes.map(b => b[0])), y0 = Math.min(...boxes.map(b => b[1]));
       const x1 = Math.max(...boxes.map(b => b[2])), y1 = Math.max(...boxes.map(b => b[3]));
       const bw = (x1 - x0) / W0 * W, bh = (y1 - y0) / H0 * H;
-      const s = Math.min(this.SMAX, Math.max(1, Math.min(W / (bw * 1.6), H / (bh * 1.6))));
+      const s = Math.min(this.smax(), Math.max(1, Math.min(W / (bw * 1.6), H / (bh * 1.6))));
       const cx = (x0 + x1) / 2 / W0 * W, cy = (y0 + y1) / 2 / H0 * H;
       return { s, tx: W / 2 - s * cx, ty: H / 2 - s * cy };
     },
@@ -300,7 +307,7 @@
     },
     zoomAt(f, px, py, ms) {
       this.measure();
-      const v = this.v, s = Math.min(this.SMAX, Math.max(1, v.s * f));
+      const v = this.v, s = Math.min(this.smax(), Math.max(1, v.s * f));
       this.go({ s, tx: px - (px - v.tx) * s / v.s, ty: py - (py - v.ty) * s / v.s }, ms);
     },
     loadHi() {
@@ -345,7 +352,7 @@
           const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
           if (last) {
             this.moved = true;
-            const s = Math.min(this.SMAX, Math.max(1, this.v.s * d / last.d));
+            const s = Math.min(this.smax(), Math.max(1, this.v.s * d / last.d));
             this.v = this.clamp({ s, tx: m.x - (last.m.x - this.v.tx) * s / this.v.s, ty: m.y - (last.m.y - this.v.ty) * s / this.v.s }); this.draw();
           }
           last = { d, m };
@@ -369,7 +376,8 @@
           const W = this.W, H = this.H, v = this.v;
           const cx = (W / 2 - v.tx) / (v.s * W), cy = (H / 2 - v.ty) / (v.s * H);
           this.measure();
-          this.v = this.clamp({ s: v.s, tx: this.W / 2 - cx * v.s * this.W, ty: this.H / 2 - cy * v.s * this.H }); this.draw();
+          const s = Math.min(this.smax(), Math.max(1, v.s)); // 12:28 · 칸이 커지면(크게 보기 등) 허락하는 배율도 줄어든다
+          this.v = this.clamp({ s, tx: this.W / 2 - cx * s * this.W, ty: this.H / 2 - cy * s * this.H }); this.draw();
         }).observe(stage);
       }
       requestAnimationFrame(() => { this.measure(); this.draw(); });
@@ -1007,5 +1015,5 @@
     document.querySelectorAll('details[data-print-open]').forEach(d => { d.open = false; delete d.dataset.printOpen; });
   });
 
-  window.VCSExhibit = { render, boot, seal, unseal, footer, version: '9' }; // 2026-12-14 09:04 · 새 디자인·더 줄인 그림으로 9
+  window.VCSExhibit = { render, boot, seal, unseal, footer, version: '10' }; // 2026-12-14 09:04 · 새 디자인·더 줄인 그림으로 9 → 12:28 · 알아볼 수 있는 그림·확대 한도로 10
 })();
