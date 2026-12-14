@@ -1,7 +1,7 @@
 /* 그림으로 읽는 성경 — 「수태고지」의 사이트 쪽 자료.
    VCS 해설의 번역문은 여기에 넣지 않는다. 번역문은 make.html이 대조본에서 만든 text/annunciation.js에 들어간다.
    2026-12-14 · 지훈 님 요청 · VCS(미셸 플레처 박사)에 보낼 최종본: 그림은 일부러 줄인 판(열화판)으로 싣고 고화질은 VCS로 이어 준다.
-     같은 날 08:36 지훈 님 요청으로 '움직이며 확대하는 보기'(그림 위 번호 spots)를 예전처럼 되살렸다. 확대용 그림(hi)도 줄인 판이다(09:04 요청으로 더 줄임: 처음 그림 긴 쪽 500~700px, 확대용 900~1100px).
+     같은 날 08:36 지훈 님 요청으로 '움직이며 확대하는 보기'(그림 위 번호 spots)를 예전처럼 되살렸다. 확대용 그림(hi)도 줄인 판이다(09:04 요청으로 더 줄였다가, 12:28 요청으로 '딱 알아볼 수 있을 만큼': 처음 그림 긴 쪽 500~700px, 확대용 1000~1600px, 두 배 넘게 늘어나기 전까지만 확대).
      글이 가리키는 아주 작은 부분은 잘라 낸 '부분 그림'(details)으로, 그 번호를 고르면 '그림에서 볼 것' 칸에 함께 보인다.
      해설마다 쉬운 요약(summary), VCS 소개(about)와 'VCS에서 이어 보기'(more)를 더했다.
      en은 VCS 검토용 영어다. 검토용 링크에서만 보이고, 공개 페이지에는 한국어만 보인다. */
@@ -54,20 +54,20 @@ window.VCS_EXHIBIT = {
       image: {
         w: 1299, h: 2286, ref: 1299, smax: 3,   // w·h: 원본 그림의 비율, ref: 그림 위 번호 좌표의 기준 너비
         lo: 'img/annunciation/rossetti-web.jpg?v=9',   // 처음 보이는 줄인 판(열화판) — 2026-12-14 09:04 지훈 님 요청으로 한 단계 더 줄임(?v=9는 예전 그림이 브라우저에 남지 않게)
-        hi: 'img/annunciation/rossetti-zoom.jpg?v=9',   // 확대할 때 불러오는 그림 — 더 줄인 판(2026-12-14 09:04 지훈 님 요청). 고화질은 VCS에서
+        hi: 'img/annunciation/rossetti-zoom.jpg?v=10', hiw: 600,   // 확대할 때 불러오는 그림 — 2026-12-14 12:28 지훈 님 요청: '딱 알아볼 수 있을 만큼'(09:04 판은 너무 흐려 알아보기 어려웠음). hiw는 그 너비 — 그림이 두 배 넘게 늘어나기 전까지만 확대. 고화질은 VCS에서
         alt: '단테 가브리엘 로세티의 〈에케 안킬라 도미니!〉. 왼쪽에 백합을 든 흰옷의 가브리엘, 오른쪽 침대 구석에 앉은 흰옷의 성모.'
       },
       credit: { file: 'Dante Gabriel Rossetti - Ecce Ancilla Domini! - Google Art Project.jpg', url: 'https://commons.wikimedia.org/wiki/File:Dante_Gabriel_Rossetti_-_Ecce_Ancilla_Domini!_-_Google_Art_Project.jpg', license: '퍼블릭 도메인', licenseEn: 'public domain' },
       // 2026-12-14 · 지훈 님 요청 · 부분 그림: 같은 위키미디어 파일에서 잘라 낸 것. n은 그 그림이 돕는 문장 번호. 그 번호를 고르면 '그림에서 볼 것' 칸에 함께 보인다
       details: [
         {
-          n: [3], src: 'img/annunciation/rossetti-d3-dove.jpg?v=9', w: 370, h: 240,
+          n: [3], src: 'img/annunciation/rossetti-d3-dove.jpg?v=10', w: 370, h: 240,
           alt: '창 안쪽으로 날아드는 흰 비둘기. 머리 둘레에 가는 금빛 고리가 있다.',
           cap: '창 안쪽으로 날아든 비둘기예요. 머리 둘레에 가는 금빛 고리가 살짝 그려져 있어요.',
           en: 'The dove just inside the window, with a faint golden ring around its head.'
         },
         {
-          n: [6, 10], src: 'img/annunciation/rossetti-d6-feet.jpg?v=9', w: 353, h: 400,
+          n: [6, 10], src: 'img/annunciation/rossetti-d6-feet.jpg?v=10', w: 500, h: 566,
           alt: '허공에 뜬 가브리엘의 두 발과 그 둘레의 노란 불꽃, 바닥의 노란 빛 웅덩이. 왼쪽 아래 구석에 DGR, March 1850이라는 글씨.',
           cap: '허공에 뜬 가브리엘의 발과 그 둘레의 작은 불꽃, 바닥의 빛 웅덩이예요. 왼쪽 아래 구석에는 로세티의 머리글자 DGR과 March 1850이 적혀 있어요.',
           en: 'Gabriel’s feet in the air, the small flames around them and the pool of light below. In the bottom left corner: Rossetti’s initials, DGR, and “March 1850”.'
@@ -112,7 +112,7 @@ window.VCS_EXHIBIT = {
       image: {
         w: 5386, h: 4208, ref: 1530, smax: 4,   // w·h: 원본 그림의 비율, ref: 그림 위 번호 좌표의 기준 너비
         lo: 'img/annunciation/simone-web.jpg?v=9',   // 처음 보이는 줄인 판(열화판)
-        hi: 'img/annunciation/simone-zoom.jpg?v=9',   // 확대할 때 불러오는 그림 — 더 줄인 판(2026-12-14 09:04 지훈 님 요청). 고화질은 VCS에서
+        hi: 'img/annunciation/simone-zoom.jpg?v=10', hiw: 1000,   // 확대할 때 불러오는 그림 — 12:28 요청으로 '딱 알아볼 수 있을 만큼'. 고화질은 VCS에서
         alt: '시모네 마르티니와 리포 멤미의 〈수태고지〉 제단화 전체. 가운데 왼쪽에 무릎 꿇은 가브리엘, 오른쪽 옥좌에 앉은 성모, 양옆에 두 성인.'
       },
       // 2022년 9월 18일 미술관에서 액자째 찍은 사진(Diego Delso, CC BY-SA 4.0). 사진가는 "Diego Delso, delso.photo, License CC BY-SA"를 그림 곁에 읽기 쉽게 적어 달라고 했다.
@@ -126,13 +126,13 @@ window.VCS_EXHIBIT = {
       photoNote: '사진은 액자째 찍은 것이라 양옆의 두 성인과 위쪽의 예언자 메달까지 보여요.',
       details: [
         {
-          n: [6], src: 'img/annunciation/simone-d6-greeting.jpg?v=9', w: 560, h: 211,
+          n: [6], src: 'img/annunciation/simone-d6-greeting.jpg?v=10', w: 680, h: 256,
           alt: '가브리엘의 입 앞에서 성모 쪽으로 비스듬히 올라가는 금빛 돋을새김 글자와, 고개를 기울인 성모.',
           cap: '가브리엘의 입에서 성모의 귀 쪽으로 이어지는 금빛 돋을새김 글자예요. 성모는 고개를 기울이고 망토를 여미고 있어요.',
           en: 'The raised gilded letters running from Gabriel’s mouth towards the Virgin’s ear; she inclines her head and draws her cloak around her.'
         },
         {
-          n: [7], src: 'img/annunciation/simone-d7-isaiah.jpg?v=9', w: 378, h: 333,
+          n: [7], src: 'img/annunciation/simone-d7-isaiah.jpg?v=10', w: 378, h: 333,
           alt: '액자 위쪽 둥근 메달 속, 글귀가 적힌 두루마리를 든 예언자 이사야.',
           cap: '성모 바로 위, 액자의 둥근 메달 속 예언자 이사야와 그의 예언 글귀예요.',
           en: 'The prophet Isaiah with his text, in the roundel of the frame directly above the Virgin.'
@@ -169,25 +169,25 @@ window.VCS_EXHIBIT = {
       image: {
         w: 7689, h: 3474, ref: 1920, smax: 5,   // w·h: 원본 그림의 비율, ref: 그림 위 번호 좌표의 기준 너비
         lo: 'img/annunciation/lippi-web.jpg?v=9',   // 처음 보이는 줄인 판(열화판)
-        hi: 'img/annunciation/lippi-zoom.jpg?v=9',   // 확대할 때 불러오는 그림 — 더 줄인 판(2026-12-14 09:04 지훈 님 요청). 고화질은 VCS에서
+        hi: 'img/annunciation/lippi-zoom.jpg?v=10', hiw: 1600,   // 확대할 때 불러오는 그림 — 12:28 요청으로 '딱 알아볼 수 있을 만큼'. 고화질은 VCS에서
         alt: '필리포 리피의 〈수태고지〉. 왼쪽 정원에 무릎 꿇은 가브리엘, 오른쪽 방 안에 앉은 성모.'
       },
       credit: { file: 'Fra Filippo Lippi.png', url: 'https://commons.wikimedia.org/wiki/File:Fra_Filippo_Lippi.png', license: '퍼블릭 도메인', licenseEn: 'public domain' },
       details: [
         {
-          n: [4], src: 'img/annunciation/lippi-d4-hand-dove.jpg?v=9', w: 320, h: 400,
+          n: [4], src: 'img/annunciation/lippi-d4-hand-dove.jpg?v=10', w: 480, h: 600,
           alt: '맨 위 구름에서 내려온 하나님의 손과 금빛 점선, 아래쪽에서 성모를 향해 날아가는 흰 비둘기.',
           cap: '맨 위 구름에서 나온 하나님의 손과, 금빛 점선에 싸여 성모 쪽으로 날아가는 흰 비둘기예요.',
           en: 'The hand of God emerging from the cloud at the top, and the white dove flying towards the Virgin within dotted golden light.'
         },
         {
-          n: [6], src: 'img/annunciation/lippi-d6-slit.jpg?v=9', w: 390, h: 367,
+          n: [6], src: 'img/annunciation/lippi-d6-slit.jpg?v=10', w: 390, h: 367,
           alt: '성모의 오른손과 그 아래 분홍 옷의 트임, 그 둘레의 작은 금빛 점들.',
           cap: '성모의 오른손 아래, 옷의 트임과 그 둘레의 작은 금빛 점들이에요. 아주 작으니 눌러서 크게 보세요.',
           en: 'The slit in the Virgin’s dress below her right hand, with tiny golden dots around it.'
         },
         {
-          n: [9], src: 'img/annunciation/lippi-d9-emblem.jpg?v=9', w: 212, h: 400,
+          n: [9], src: 'img/annunciation/lippi-d9-emblem.jpg?v=10', w: 318, h: 600,
           alt: '백합이 꽂힌 돌 항아리와, 그 아래 받침에 새긴 반지와 깃털과 리본으로 된 문양.',
           cap: '백합 항아리와 메디치 가문의 문양(다이아몬드 반지와 깃털)이에요.',
           en: 'The urn of lilies and the Medici emblem (a diamond ring with feathers).'
@@ -215,8 +215,8 @@ window.VCS_EXHIBIT = {
         lead: '〈일곱 성인〉(런던 내셔널 갤러리, NG667)의 두 성인이에요. 12번 문장은 코스마스가 건너편 〈수태고지〉 맨 위의 하나님의 손을 올려다보고, 세례 요한이 성모 곁의 비둘기를 내려다본다고 읽어요. 하나님의 손과 비둘기는 위의 ‘4번 문장’ 부분 그림에서 볼 수 있어요. 눈길이 이어진다는 것은 필자의 해석이고, 두 그림이 실제로 어떻게 걸렸는지는 알 수 없어요.',
         leadEn: 'Two saints from the Seven Saints (National Gallery, London, NG667). Sentence 12 reads Cosmas as looking up at the hand of God at the top of the Annunciation, and John the Baptist as looking down at the dove beside the Virgin; both can be seen in the detail for sentence 4. How the two panels were actually hung is not known.',
         items: [
-          { src: 'img/annunciation/lippi-d12-cosmas.jpg?v=9', w: 420, h: 313, alt: '〈일곱 성인〉의 코스마스. 붉은 모자를 쓰고 두 손바닥을 펴 든 채 위를 올려다본다.', cap: '코스마스: 두 손바닥을 펴 들고 비스듬히 위를 올려다봐요. 오른쪽 끝의 손은 세례 요한의 손이에요.', en: 'Cosmas, raising his open hands and looking up and across (the hand at the right edge is John the Baptist’s).' },
-          { src: 'img/annunciation/lippi-d12-john.jpg?v=9', w: 420, h: 313, alt: '〈일곱 성인〉의 세례 요한. 가느다란 십자가를 든 채 옆으로 비스듬히 아래를 본다.', cap: '세례 요한: 가느다란 십자가를 든 채 옆으로 비스듬히 아래를 봐요.', en: 'John the Baptist, holding a slender cross and looking down and across.' }
+          { src: 'img/annunciation/lippi-d12-cosmas.jpg?v=10', w: 560, h: 418, alt: '〈일곱 성인〉의 코스마스. 붉은 모자를 쓰고 두 손바닥을 펴 든 채 위를 올려다본다.', cap: '코스마스: 두 손바닥을 펴 들고 비스듬히 위를 올려다봐요. 오른쪽 끝의 손은 세례 요한의 손이에요.', en: 'Cosmas, raising his open hands and looking up and across (the hand at the right edge is John the Baptist’s).' },
+          { src: 'img/annunciation/lippi-d12-john.jpg?v=10', w: 560, h: 418, alt: '〈일곱 성인〉의 세례 요한. 가느다란 십자가를 든 채 옆으로 비스듬히 아래를 본다.', cap: '세례 요한: 가느다란 십자가를 든 채 옆으로 비스듬히 아래를 봐요.', en: 'John the Baptist, holding a slender cross and looking down and across.' }
         ],
         verses: [
           { ref: '누가복음 3:22', text: '성령이 비둘기 같은 형체로 그의 위에 강림하시더니', url: 'https://bible.bskorea.or.kr/bible/NKRV/LUK.3' },
@@ -253,10 +253,11 @@ window.VCS_EXHIBIT = {
       compare: {
         title: '세 그림의 마리아', en: 'The three Marys (details)',
         items: [
-          // 2026-12-14 09:04 · 지훈 님 요청(더 줄인 판) · 리피의 마리아는 아래 끝의 검은 줄(그림 테두리)을 잘라 내 372px로
-          { work: 'rossetti', src: 'img/annunciation/rossetti-mary.jpg?v=9', w: 221, h: 380, alt: '로세티 그림의 마리아. 흰 홑옷 차림으로 침대 구석에 움츠려 앉아 있다.' },
-          { work: 'simone', src: 'img/annunciation/simone-mary.jpg?v=9', w: 173, h: 380, alt: '시모네 마르티니·리포 멤미 그림의 마리아. 푸른 망토를 여미며 몸을 돌리고, 손에 붉은 책을 쥐고 있다.' },
-          { work: 'lippi', src: 'img/annunciation/lippi-mary.jpg?v=9', w: 245, h: 372, alt: '리피 그림의 마리아. 푸른 망토를 두르고 앉아 시선을 내리깔고 있다.' }
+          // 2026-12-14 09:04 · 지훈 님 요청(더 줄인 판) · 리피의 마리아는 아래 끝의 검은 줄(그림 테두리)을 잘라 냄
+          // 2026-12-14 12:28 · 지훈 님 요청 · '딱 알아볼 수 있을 만큼' — 세 마리아는 높이 440px·품질 72로, 부분 그림은 1차 크기(품질 72)로 되돌림
+          { work: 'rossetti', src: 'img/annunciation/rossetti-mary.jpg?v=10', w: 256, h: 440, alt: '로세티 그림의 마리아. 흰 홑옷 차림으로 침대 구석에 움츠려 앉아 있다.' },
+          { work: 'simone', src: 'img/annunciation/simone-mary.jpg?v=10', w: 201, h: 440, alt: '시모네 마르티니·리포 멤미 그림의 마리아. 푸른 망토를 여미며 몸을 돌리고, 손에 붉은 책을 쥐고 있다.' },
+          { work: 'lippi', src: 'img/annunciation/lippi-mary.jpg?v=10', w: 288, h: 440, alt: '리피 그림의 마리아. 푸른 망토를 두르고 앉아 시선을 내리깔고 있다.' }
         ]
       },
       backstory: [
