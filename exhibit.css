@@ -179,6 +179,7 @@ main.vx-main:has(>.vx-next:last-child){padding-bottom:0} /* 벽 띠가 맨 끝�
 .vx-spot .nav button:hover{background:var(--white)}
 .vx-spot .nav button[disabled]{opacity:.35;cursor:default}
 .vx-spot .nav .back{display:none;background:transparent;border:1px solid rgba(239,233,220,.4);color:var(--parch)}
+.vx-body.wide .vx-spot .nav .back{display:inline-block}
 
 /* 해설 글 — VCS 해설의 번역은 바탕체(고운바탕), 이 사이트가 덧붙인 안내는 고딕(IBM Plex Sans KR) */
 .vx-sum{margin:0 0 28px;padding:0 0 24px;border-bottom:1px solid var(--line)}

@@ -3,27 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>수태고지 — 그림으로 읽는 성경</title>
-<meta name="description" content="Visual Commentary on Scripture(VCS)의 전시 「The Annunciation」 한국어 번역. 누가복음 1:26–38과 그림 세 점, 해설과 비교 해설.">
+<meta name="description" content="로세티, 시모네 마르티니와 리포 멤미, 필리포 리피가 그린 수태고지 세 점으로 누가복음 1:26–38을 읽습니다. 딜리언 고든의 VCS 해설을 홍지훈이 한국어로 옮겼습니다.">
+<link rel="canonical" href="https://hunj08423-debug.github.io/vcs-ko/annunciation.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="수태고지 — 그림으로 읽는 성경">
+<meta property="og:description" content="천사의 인사를 들은 마리아는 어떤 표정을 짓고 있을까요? 세 그림을 나란히 보며 누가복음 1:26–38과 딜리언 고든의 VCS 해설을 한국어로 읽어 보세요.">
+<meta property="og:url" content="https://hunj08423-debug.github.io/vcs-ko/annunciation.html">
+<meta property="og:image" content="https://hunj08423-debug.github.io/vcs-ko/img/annunciation/lippi-web.jpg">
+<meta property="og:image:alt" content="필리포 리피의 수태고지. 왼쪽 정원에 무릎 꿇은 가브리엘과 오른쪽 방에 앉은 마리아. 위키미디어 공용, 퍼블릭 도메인.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="exhibit.css?v=10">
+<link rel="stylesheet" href="exhibit.css?v=11">
 </head>
 <body>
-<!-- VCS의 확인을 받기 전까지는 검색에 나오지 않게(noindex) 둔다.
-     번역은 text/annunciation.js(승인 뒤 공개용)에서 읽는다. 검토용 링크(#review=)로 열면 text/annunciation.review.js를 그때그때 새로 받아 연다.
+<!-- 2026-12-18 VCS 승인. 이 전시에서는 이전 검토 링크도 수정된 한국어 공개본으로 연다.
      공통 파일 뒤의 ?v=는 고칠 때마다 올려서, 브라우저에 남은 예전 판이 쓰이지 않게 한다.
      2026-12-14 · 지훈 님 요청 · VCS 최종본(줄인 그림, 부분 그림, VCS 소개, 검토 안내판)으로 바꾸며 ?v=7로 올림
      2026-12-14 08:36 지훈 님 요청 · 검토용 링크도 독자가 볼 모습 그대로, 움직이며 확대하는 보기를 되살리며 ?v=8로 올림
      2026-12-14 09:04 지훈 님 요청 · 디자인을 새로(울트라마린 벽에 그림 세 점, 고운바탕+IBM Plex Sans KR), 그림은 더 줄인 판으로 바꾸며 ?v=9로 올림
      2026-12-14 12:28 지훈 님 요청 · 그림이 너무 흐려 알아보기 어려워 '딱 알아볼 수 있을 만큼'으로(확대용 그림 키우고, 두 배 넘게 늘어나기 전까지만 확대) ?v=10으로 올림 -->
-<div id="exhibit"><noscript><p style="padding:24px">이 페이지는 자바스크립트를 켜야 보입니다.</p></noscript></div>
+<div id="exhibit"><noscript><p style="padding:24px">수태고지 한국어판을 보려면 자바스크립트를 켜 주세요. <a href="https://thevcs.org/annunciation">VCS에서 영어 원문 보기</a></p></noscript></div>
 <script src="site.js?v=10"></script>
-<script src="data/annunciation.js?v=10"></script>
-<script src="text/annunciation.js"></script>
-<script src="exhibit.js?v=10"></script>
-<script>VCSExhibit.boot(document.getElementById('exhibit'), window.VCS_EXHIBIT);</script>
+<script src="data/annunciation.js?v=11"></script>
+<script src="text/annunciation.js?v=11"></script>
+<script src="exhibit.js?v=11"></script>
+<script>
+  // 검토용 열쇠가 공유 주소에 남지 않게 하고, 문장 번호로 바로 가는 주소는 보존한다.
+  if (location.hash.startsWith('#review=')) history.replaceState(null, '', location.href.split('#')[0]);
+  VCSExhibit.render(document.getElementById('exhibit'), window.VCS_EXHIBIT, window.VCS_TEXT);
+</script>
 </body>
 </html>
