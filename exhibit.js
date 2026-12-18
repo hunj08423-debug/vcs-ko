@@ -16,7 +16,9 @@
 (function () {
   'use strict';
   const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  const narrow = () => window.matchMedia ? window.matchMedia('(max-width: 900px)').matches : false;
+  // 좁은 화면과 가로로 긴 작품은 그림이 해설 위에 따로 놓인다.
+  const narrow = window.matchMedia ? window.matchMedia('(max-width: 900px)') : { matches: false };
+  const stacked = viewer => narrow.matches || viewer.root.matches('.vx-body.wide > .vx-viewer');
   const smooth = () => (calm.matches ? 'auto' : 'smooth');
   let REVIEW = false; // 검토 도구가 켜져 있는지 (낱말 풀이 말풍선이 영어를 함께 보일지 정한다)
 
@@ -301,7 +303,7 @@
       this.showCard();
       requestAnimationFrame(() => {
         this.measure(); this.select(this.active, 0);
-        if (this.from === 'self' && this.active && !narrow()) { const s = document.getElementById(`${this.id}-s${this.active}`); if (s) s.scrollIntoView({ block: 'center' }); }
+        if (this.from === 'self' && this.active && !stacked(this)) { const s = document.getElementById(`${this.id}-s${this.active}`); if (s) s.scrollIntoView({ block: 'center' }); }
         try { if (this.prevFocus && this.prevFocus.focus) this.prevFocus.focus({ preventScroll: true }); } catch (_) { }
       });
     },
@@ -515,8 +517,8 @@
         if (vw) {
           vw.select(vw.by.has(n) ? n : null);
           if (vw.isFull) return;
-          if (from === 'text' && narrow() && vw.by.has(n)) vw.root.scrollIntoView({ behavior: smooth(), block: 'start' });
-          if ((from === 'pin' || from === 'nav') && !narrow() && current) {
+          if (from === 'text' && stacked(vw) && vw.by.has(n)) vw.root.scrollIntoView({ behavior: smooth(), block: 'start' });
+          if ((from === 'pin' || from === 'nav') && !stacked(vw) && current) {
             const r = current.getBoundingClientRect();
             if (r.top < 0 || r.bottom > window.innerHeight) current.scrollIntoView({ behavior: smooth(), block: 'center' });
           }
@@ -526,7 +528,7 @@
         const sec = document.getElementById(id);
         const vw = viewers[id];
         if (vw && vw.by.has(n)) {
-          (narrow() ? vw.root : sec).scrollIntoView({ behavior: smooth(), block: 'start' });
+          (stacked(vw) ? vw.root : sec).scrollIntoView({ behavior: smooth(), block: 'start' });
           setTimeout(() => api.pick(id, n, 'map'), calm.matches ? 0 : 450);
         } else {
           const t = document.getElementById(`${id}-s${n}`) || sec;
@@ -1015,5 +1017,5 @@
     document.querySelectorAll('details[data-print-open]').forEach(d => { d.open = false; delete d.dataset.printOpen; });
   });
 
-  window.VCSExhibit = { render, boot, seal, unseal, footer, version: '10' }; // 2026-12-14 09:04 · 새 디자인·더 줄인 그림으로 9 → 12:28 · 알아볼 수 있는 그림·확대 한도로 10
+  window.VCSExhibit = { render, boot, seal, unseal, footer, version: '11' }; // 가로로 긴 작품도 문장과 그림 사이를 오갈 수 있게 함
 })();

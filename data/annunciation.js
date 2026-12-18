@@ -241,7 +241,8 @@ window.VCS_EXHIBIT = {
     comparative: {
       kind: 'comparative',
       en: 'Phases of the Annunciation',
-      url: 'https://thevcs.org/campaign/phases-annunciation',
+      vcsAnchor: 'phases-annunciation',
+      url: 'https://thevcs.org/annunciation#phases-annunciation',
       match: ['비교'], sentences: 34, paras: [1, 2, 3, 4, 6, 7, 10, 11, 15, 19, 23, 29],
       firstLook: '세 그림의 마리아를 나란히 보고, 가장 마음이 가는 마리아를 골라 보세요.',
       firstLookEn: 'Look at the three Marys side by side and choose the one you feel closest to.',
