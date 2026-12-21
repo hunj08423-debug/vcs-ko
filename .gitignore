@@ -1,4 +1,26 @@
 # 2026-12-14 · 지훈 님 요청 · VCS 검토용 PDF와 대조본처럼 번역 전문이 든 파일은 GitHub에 올리지 않는다.
-# (번역은 VCS가 승인하기 전까지 잠금 파일로만 올린다)
+# 번역과 검토용 잠금 파일은 비공개 자료실에서만 관리한다.
 검토용/
 *.docx
+
+# 사이트 열람 자료와 원본은 공개 코드에서 분리합니다.
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.mp4
+*.mp3
+*.webm
+*.wav
+*.m4a
+*.avif
+*.gif
+*.ogg
+*.pyc
+.wrangler/
+*.bundle
+*.zip
+.dev.vars
+.env
+/vault/
+/text/

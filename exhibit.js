@@ -990,7 +990,7 @@
     if (!key) return render(root, ex, window.VCS_TEXT || null, { site });
     root.replaceChildren(el('p', { class: 'vx-opening' }, '검토용 번역을 여는 중… · Opening the preview…'));
     window.VCS_REVIEW = null;
-    await loadFresh(`text/${ex.id}.review.js`);
+    await loadFresh(`https://christculture.net/_read/v/text/${ex.id}.review.js`);
     const box = window.VCS_REVIEW;
     let why = box ? 'broken' : 'missing';
     if (box && window.crypto && crypto.subtle) {
